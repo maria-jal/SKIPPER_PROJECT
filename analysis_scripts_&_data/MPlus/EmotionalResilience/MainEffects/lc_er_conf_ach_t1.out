@@ -1,0 +1,1246 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+11/02/2026  11:31 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Confidence regulation - ACH
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1 ;
+
+  DEFINE: standardize ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1 ;
+
+  ANALYSIS: ESTIMATOR = MLR;
+
+  MODEL:
+  TAU1 by conf1_t1
+          conf2_t1 (a)
+          conf3_t1 (b)
+          conf4_t1 (c)
+          conf5_t1 (d)
+          conf6_t1 (e);
+  TAU2 by conf1_t2
+          conf2_t2 (a)
+          conf3_t2 (b)
+          conf4_t2 (c)
+          conf5_t2 (d)
+          conf6_t2 (e);
+
+  M_ACH by ACH4_t1
+         ACH2_t1
+         ACH3_t1
+         ACH1_t1
+         ACH5_t1
+         ACH6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by conf1_t1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_ACH;
+  C21 on TAU1 (gamma12);
+  C21 on sample groupER groupSE M_ACH;
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+  ! intercepts are set equal across time for the same variable
+  [conf1_t1 conf1_t2] (k);
+  [conf2_t1 conf2_t2] (f);
+  [conf3_t1 conf3_t2] (g);
+  [conf4_t1  conf4_t2] (h);
+  [conf5_t1  conf5_t2] (i);
+  [conf6_t1  conf6_t2] (j);
+
+  ! measurement error variances
+  conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1;
+  conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2;
+
+
+  ! indicator-specific (IS) factors
+  IS_CONF2 by conf2_t1@1 conf2_t2@1;
+  IS_CONF4 by conf4_t1@1 conf4_t2@1;
+  IS_CONF56 by conf5_t1@1 conf5_t2@1 conf6_t1@1 conf6_t2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_CONF2@0 IS_CONF4@0 IS_CONF56@0;
+
+  ! covariances
+  ACH1_t1 with ACH2_t1;
+
+  IS_CONF2 with IS_CONF4 IS_CONF56;
+  IS_CONF4 with IS_CONF56;
+
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Confidence regulation - ACH
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   18
+Number of independent variables                                  3
+Number of continuous latent variables                            7
+
+Observed dependent variables
+
+  Continuous
+   CONF1_T1    CONF2_T1    CONF3_T1    CONF4_T1    CONF5_T1    CONF6_T1
+   CONF1_T2    CONF2_T2    CONF3_T2    CONF4_T2    CONF5_T2    CONF6_T2
+   ACH1_T1     ACH2_T1     ACH3_T1     ACH4_T1     ACH5_T1     ACH6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_ACH       C21         IS_CONF2    IS_CONF4
+   IS_CONF5
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Maximum number of iterations                                  1000
+Convergence criterion                                    0.500D-04
+Maximum number of steepest descent iterations                   20
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+
+Input data file(s)
+  data.dat
+
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns            12
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT
+
+
+           Covariance Coverage
+              CONF1_T1      CONF2_T1      CONF3_T1      CONF4_T1      CONF5_T1
+              ________      ________      ________      ________      ________
+ CONF1_T1       0.978
+ CONF2_T1       0.978         0.978
+ CONF3_T1       0.978         0.978         0.978
+ CONF4_T1       0.978         0.978         0.978         0.978
+ CONF5_T1       0.978         0.978         0.978         0.978         0.978
+ CONF6_T1       0.978         0.978         0.978         0.978         0.978
+ CONF1_T2       0.543         0.543         0.543         0.543         0.543
+ CONF2_T2       0.537         0.537         0.537         0.537         0.537
+ CONF3_T2       0.534         0.534         0.534         0.534         0.534
+ CONF4_T2       0.532         0.532         0.532         0.532         0.532
+ CONF5_T2       0.529         0.529         0.529         0.529         0.529
+ CONF6_T2       0.528         0.528         0.528         0.528         0.528
+ ACH1_T1        0.969         0.969         0.969         0.969         0.969
+ ACH2_T1        0.969         0.969         0.969         0.969         0.969
+ ACH3_T1        0.969         0.969         0.969         0.969         0.969
+ ACH4_T1        0.969         0.969         0.969         0.969         0.969
+ ACH5_T1        0.969         0.969         0.969         0.969         0.969
+ ACH6_T1        0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              CONF6_T1      CONF1_T2      CONF2_T2      CONF3_T2      CONF4_T2
+              ________      ________      ________      ________      ________
+ CONF6_T1       0.978
+ CONF1_T2       0.543         0.563
+ CONF2_T2       0.537         0.557         0.557
+ CONF3_T2       0.534         0.554         0.554         0.554
+ CONF4_T2       0.532         0.553         0.553         0.553         0.553
+ CONF5_T2       0.529         0.550         0.550         0.550         0.550
+ CONF6_T2       0.528         0.549         0.549         0.549         0.549
+ ACH1_T1        0.969         0.541         0.535         0.532         0.531
+ ACH2_T1        0.969         0.541         0.535         0.532         0.531
+ ACH3_T1        0.969         0.541         0.535         0.532         0.531
+ ACH4_T1        0.969         0.541         0.535         0.532         0.531
+ ACH5_T1        0.969         0.541         0.535         0.532         0.531
+ ACH6_T1        0.969         0.541         0.535         0.532         0.531
+ GROUPER        0.978         0.563         0.557         0.554         0.553
+ GROUPSE        0.978         0.563         0.557         0.554         0.553
+ SAMPLE         0.978         0.563         0.557         0.554         0.553
+
+
+           Covariance Coverage
+              CONF5_T2      CONF6_T2      ACH1_T1       ACH2_T1       ACH3_T1
+              ________      ________      ________      ________      ________
+ CONF5_T2       0.550
+ CONF6_T2       0.549         0.549
+ ACH1_T1        0.528         0.526         0.972
+ ACH2_T1        0.528         0.526         0.972         0.972
+ ACH3_T1        0.528         0.526         0.972         0.972         0.972
+ ACH4_T1        0.528         0.526         0.972         0.972         0.972
+ ACH5_T1        0.528         0.526         0.972         0.972         0.972
+ ACH6_T1        0.528         0.526         0.972         0.972         0.972
+ GROUPER        0.550         0.549         0.972         0.972         0.972
+ GROUPSE        0.550         0.549         0.972         0.972         0.972
+ SAMPLE         0.550         0.549         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              ACH4_T1       ACH5_T1       ACH6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ ACH4_T1        0.972
+ ACH5_T1        0.972         0.972
+ ACH6_T1        0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         1.000
+ GROUPSE        0.972         0.972         0.972         1.000         1.000
+ SAMPLE         0.972         0.972         0.972         1.000         1.000
+
+
+           Covariance Coverage
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              CONF1_T1      CONF2_T1      CONF3_T1      CONF4_T1      CONF5_T1
+              ________      ________      ________      ________      ________
+                3.109         3.047         3.057         3.417         3.349
+
+
+           Means
+              CONF6_T1      CONF1_T2      CONF2_T2      CONF3_T2      CONF4_T2
+              ________      ________      ________      ________      ________
+                3.283         3.184         3.106         3.154         3.465
+
+
+           Means
+              CONF5_T2      CONF6_T2      ACH1_T1       ACH2_T1       ACH3_T1
+              ________      ________      ________      ________      ________
+                3.396         3.325         0.000         0.001         0.001
+
+
+           Means
+              ACH4_T1       ACH5_T1       ACH6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+               -0.001         0.001         0.003         0.340         0.400
+
+
+           Means
+              SAMPLE
+              ________
+               -0.185
+
+
+           Covariances
+              CONF1_T1      CONF2_T1      CONF3_T1      CONF4_T1      CONF5_T1
+              ________      ________      ________      ________      ________
+ CONF1_T1       0.941
+ CONF2_T1       0.577         0.993
+ CONF3_T1       0.769         0.667         0.982
+ CONF4_T1       0.562         0.584         0.661         0.944
+ CONF5_T1       0.471         0.512         0.520         0.515         0.771
+ CONF6_T1       0.585         0.562         0.665         0.612         0.583
+ CONF1_T2       0.652         0.553         0.660         0.538         0.439
+ CONF2_T2       0.507         0.680         0.552         0.511         0.440
+ CONF3_T2       0.617         0.562         0.651         0.500         0.438
+ CONF4_T2       0.468         0.477         0.527         0.607         0.394
+ CONF5_T2       0.436         0.507         0.453         0.428         0.451
+ CONF6_T2       0.525         0.516         0.522         0.473         0.441
+ ACH1_T1       -0.022         0.071        -0.023         0.019         0.095
+ ACH2_T1       -0.009         0.102         0.041         0.085         0.089
+ ACH3_T1        0.053         0.226         0.075         0.095         0.165
+ ACH4_T1        0.065         0.134         0.065         0.082         0.107
+ ACH5_T1        0.111         0.186         0.126         0.144         0.148
+ ACH6_T1        0.137         0.276         0.154         0.215         0.249
+ GROUPER        0.010         0.036         0.003        -0.009         0.004
+ GROUPSE        0.001        -0.038         0.003         0.016        -0.008
+ SAMPLE         0.025         0.004         0.019         0.025         0.030
+
+
+           Covariances
+              CONF6_T1      CONF1_T2      CONF2_T2      CONF3_T2      CONF4_T2
+              ________      ________      ________      ________      ________
+ CONF6_T1       0.872
+ CONF1_T2       0.535         0.959
+ CONF2_T2       0.497         0.594         0.885
+ CONF3_T2       0.538         0.774         0.598         0.930
+ CONF4_T2       0.492         0.569         0.539         0.581         0.818
+ CONF5_T2       0.486         0.530         0.502         0.582         0.484
+ CONF6_T2       0.510         0.630         0.575         0.666         0.565
+ ACH1_T1        0.066        -0.063        -0.014        -0.008        -0.051
+ ACH2_T1        0.069         0.012         0.031         0.017         0.020
+ ACH3_T1        0.119         0.099         0.159         0.142         0.075
+ ACH4_T1        0.115         0.030         0.058         0.055         0.006
+ ACH5_T1        0.155         0.133         0.137         0.131         0.092
+ ACH6_T1        0.236         0.147         0.256         0.179         0.193
+ GROUPER        0.011         0.008         0.027         0.023         0.006
+ GROUPSE       -0.001        -0.012        -0.024        -0.017         0.016
+ SAMPLE         0.024         0.018        -0.001         0.007         0.006
+
+
+           Covariances
+              CONF5_T2      CONF6_T2      ACH1_T1       ACH2_T1       ACH3_T1
+              ________      ________      ________      ________      ________
+ CONF5_T2       0.763
+ CONF6_T2       0.595         0.843
+ ACH1_T1        0.099         0.024         1.000
+ ACH2_T1        0.127         0.068         0.649         1.000
+ ACH3_T1        0.238         0.205         0.419         0.417         1.000
+ ACH4_T1        0.104         0.139         0.511         0.441         0.478
+ ACH5_T1        0.188         0.157         0.366         0.384         0.568
+ ACH6_T1        0.225         0.223         0.324         0.305         0.493
+ GROUPER        0.022         0.019         0.000        -0.002         0.003
+ GROUPSE       -0.019        -0.002         0.002         0.005        -0.011
+ SAMPLE         0.015         0.037         0.009         0.003         0.038
+
+
+           Covariances
+              ACH4_T1       ACH5_T1       ACH6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ ACH4_T1        1.000
+ ACH5_T1        0.602         1.000
+ ACH6_T1        0.385         0.548         1.000
+ GROUPER       -0.019        -0.009         0.007         0.224
+ GROUPSE        0.018         0.012        -0.001        -0.136         0.240
+ SAMPLE         0.056         0.024        -0.003        -0.008         0.004
+
+
+           Covariances
+              SAMPLE
+              ________
+ SAMPLE         0.216
+
+
+           Correlations
+              CONF1_T1      CONF2_T1      CONF3_T1      CONF4_T1      CONF5_T1
+              ________      ________      ________      ________      ________
+ CONF1_T1       1.000
+ CONF2_T1       0.596         1.000
+ CONF3_T1       0.800         0.675         1.000
+ CONF4_T1       0.596         0.604         0.686         1.000
+ CONF5_T1       0.553         0.585         0.598         0.603         1.000
+ CONF6_T1       0.645         0.604         0.718         0.675         0.711
+ CONF1_T2       0.686         0.567         0.680         0.566         0.511
+ CONF2_T2       0.555         0.726         0.592         0.559         0.532
+ CONF3_T2       0.660         0.585         0.682         0.533         0.518
+ CONF4_T2       0.533         0.529         0.588         0.691         0.496
+ CONF5_T2       0.515         0.583         0.524         0.504         0.588
+ CONF6_T2       0.589         0.564         0.573         0.531         0.547
+ ACH1_T1       -0.022         0.071        -0.023         0.019         0.108
+ ACH2_T1       -0.009         0.103         0.041         0.088         0.102
+ ACH3_T1        0.055         0.226         0.075         0.098         0.188
+ ACH4_T1        0.067         0.134         0.066         0.084         0.122
+ ACH5_T1        0.114         0.187         0.127         0.148         0.168
+ ACH6_T1        0.141         0.277         0.155         0.221         0.284
+ GROUPER        0.021         0.075         0.006        -0.021         0.010
+ GROUPSE        0.002        -0.079         0.007         0.034        -0.018
+ SAMPLE         0.055         0.009         0.041         0.055         0.073
+
+
+           Correlations
+              CONF6_T1      CONF1_T2      CONF2_T2      CONF3_T2      CONF4_T2
+              ________      ________      ________      ________      ________
+ CONF6_T1       1.000
+ CONF1_T2       0.585         1.000
+ CONF2_T2       0.566         0.645         1.000
+ CONF3_T2       0.597         0.820         0.659         1.000
+ CONF4_T2       0.582         0.643         0.633         0.667         1.000
+ CONF5_T2       0.596         0.620         0.611         0.691         0.613
+ CONF6_T2       0.595         0.701         0.666         0.753         0.680
+ ACH1_T1        0.071        -0.064        -0.014        -0.008        -0.057
+ ACH2_T1        0.074         0.012         0.033         0.017         0.023
+ ACH3_T1        0.127         0.101         0.169         0.147         0.083
+ ACH4_T1        0.123         0.031         0.062         0.057         0.007
+ ACH5_T1        0.166         0.136         0.146         0.136         0.102
+ ACH6_T1        0.253         0.150         0.272         0.186         0.213
+ GROUPER        0.024         0.016         0.062         0.049         0.014
+ GROUPSE       -0.002        -0.025        -0.052        -0.037         0.037
+ SAMPLE         0.056         0.040        -0.002         0.016         0.015
+
+
+           Correlations
+              CONF5_T2      CONF6_T2      ACH1_T1       ACH2_T1       ACH3_T1
+              ________      ________      ________      ________      ________
+ CONF5_T2       1.000
+ CONF6_T2       0.742         1.000
+ ACH1_T1        0.114         0.026         1.000
+ ACH2_T1        0.146         0.074         0.649         1.000
+ ACH3_T1        0.273         0.223         0.419         0.417         1.000
+ ACH4_T1        0.119         0.151         0.511         0.441         0.478
+ ACH5_T1        0.216         0.170         0.366         0.384         0.568
+ ACH6_T1        0.258         0.243         0.324         0.305         0.493
+ GROUPER        0.053         0.045         0.000        -0.003         0.006
+ GROUPSE       -0.044        -0.004         0.004         0.011        -0.022
+ SAMPLE         0.037         0.088         0.019         0.005         0.081
+
+
+           Correlations
+              ACH4_T1       ACH5_T1       ACH6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ ACH4_T1        1.000
+ ACH5_T1        0.602         1.000
+ ACH6_T1        0.385         0.548         1.000
+ GROUPER       -0.040        -0.019         0.015         1.000
+ GROUPSE        0.037         0.024        -0.003        -0.586         1.000
+ SAMPLE         0.120         0.052        -0.005        -0.038         0.016
+
+
+           Correlations
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -12005.436
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     CONF1_T1              3.105       0.025       1.000    3.91%       2.000      3.000      3.000
+             665.000       0.942      -0.463       5.000    7.52%       3.000      4.000
+     CONF2_T1              3.044       0.041       1.000    4.66%       2.000      3.000      3.000
+             665.000       0.992      -0.615       5.000    6.77%       3.000      4.000
+     CONF3_T1              3.054       0.030       1.000    4.51%       2.000      3.000      3.000
+             665.000       0.984      -0.606       5.000    6.77%       3.000      4.000
+     CONF4_T1              3.415      -0.299       1.000    2.56%       3.000      3.000      4.000
+             665.000       0.947      -0.432       5.000   11.88%       4.000      4.000
+     CONF5_T1              3.347      -0.189       1.000    1.50%       3.000      3.000      3.000
+             665.000       0.771      -0.313       5.000    7.67%       4.000      4.000
+     CONF6_T1              3.281      -0.198       1.000    2.71%       2.000      3.000      3.000
+             665.000       0.873      -0.382       5.000    7.97%       4.000      4.000
+     CONF1_T2              3.206       0.039       1.000    3.13%       2.000      3.000      3.000
+             383.000       0.968      -0.481       5.000   10.44%       3.000      4.000
+     CONF2_T2              3.106      -0.002       1.000    3.43%       2.000      3.000      3.000
+             379.000       0.886      -0.439       5.000    6.33%       3.000      4.000
+     CONF3_T2              3.172       0.067       1.000    2.92%       2.000      3.000      3.000
+             377.000       0.944      -0.500       5.000    9.28%       3.000      4.000
+     CONF4_T2              3.460      -0.238       1.000    1.60%       3.000      3.000      4.000
+             376.000       0.834      -0.306       5.000   11.70%       4.000      4.000
+     CONF5_T2              3.412      -0.082       1.000    0.80%       3.000      3.000      3.000
+             374.000       0.777      -0.456       5.000   10.16%       4.000      4.000
+     CONF6_T2              3.340      -0.119       1.000    1.61%       3.000      3.000      3.000
+             373.000       0.879      -0.557       5.000    9.92%       4.000      4.000
+     ACH1_T1               0.000      -0.764      -3.372    1.36%      -0.558     -0.558      0.380
+             661.000       1.000       0.663       1.318   19.52%       0.380      0.380
+     ACH2_T1               0.000      -0.748      -4.272    0.30%      -0.989      0.106      0.106
+             661.000       1.000       0.770       1.200   27.69%       0.106      1.200
+     ACH3_T1               0.000      -0.005      -1.626   13.16%      -0.931     -0.236     -0.236
+             661.000       1.000      -0.884       1.850    6.51%       0.460      1.155
+     ACH4_T1               0.000      -0.648      -3.271    0.61%      -0.588     -0.588      0.306
+             661.000       1.000      -0.030       1.200   26.02%       0.306      1.200
+     ACH5_T1               0.000      -0.435      -2.663    1.66%      -0.997     -0.164     -0.164
+             661.000       1.000      -0.345       1.502   13.31%       0.669      0.669
+     ACH6_T1               0.000      -0.185      -2.083    5.75%      -0.477     -0.477      0.326
+             661.000       1.000      -0.505       1.931    5.14%       0.326      1.128
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       63
+
+Loglikelihood
+
+          H0 Value                      -10955.932
+          H0 Scaling Correction Factor      1.2088
+            for MLR
+          H1 Value                      -10769.136
+          H1 Scaling Correction Factor      1.1210
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   22037.863
+          Bayesian (BIC)                 22322.755
+          Sample-Size Adjusted BIC       22122.723
+            (n* = (n + 2) / 24)
+
+Chi-Square Test of Model Fit
+
+          Value                            342.675*
+          Degrees of Freedom                   180
+          P-Value                           0.0000
+          Scaling Correction Factor         1.0902
+            for MLR
+
+*   The chi-square value for MLM, MLMV, MLR, ULSMV, WLSM and WLSMV cannot be used
+    for chi-square difference testing in the regular way.  MLM, MLR and WLSM
+    chi-square difference testing is described on the Mplus website.  MLMV, WLSMV,
+    and ULSMV difference testing is done using the DIFFTEST option.
+
+RMSEA (Root Mean Square Error Of Approximation)
+
+          Estimate                           0.036
+          90 Percent C.I.                    0.031  0.042
+          Probability RMSEA <= .05           1.000
+
+CFI/TLI
+
+          CFI                                0.971
+          TLI                                0.967
+
+Chi-Square Test of Model Fit for the Baseline Model
+
+          Value                           5891.820
+          Degrees of Freedom                   207
+          P-Value                           0.0000
+
+SRMR (Standardized Root Mean Square Residual)
+
+          Value                              0.047
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    CONF1_T1           1.000      0.000    999.000    999.000
+    CONF2_T1           0.792      0.034     23.474      0.000
+    CONF3_T1           1.074      0.024     45.569      0.000
+    CONF4_T1           0.810      0.036     22.434      0.000
+    CONF5_T1           0.692      0.031     22.580      0.000
+    CONF6_T1           0.844      0.029     28.689      0.000
+
+ TAU2     BY
+    CONF1_T2           1.000      0.000    999.000    999.000
+    CONF2_T2           0.792      0.034     23.474      0.000
+    CONF3_T2           1.074      0.024     45.569      0.000
+    CONF4_T2           0.810      0.036     22.434      0.000
+    CONF5_T2           0.692      0.031     22.580      0.000
+    CONF6_T2           0.844      0.029     28.689      0.000
+
+ M_ACH    BY
+    ACH4_T1            1.000      0.000    999.000    999.000
+    ACH2_T1            0.745      0.070     10.658      0.000
+    ACH3_T1            1.011      0.067     15.024      0.000
+    ACH1_T1            0.772      0.060     12.872      0.000
+    ACH5_T1            1.113      0.061     18.230      0.000
+    ACH6_T1            0.910      0.075     12.199      0.000
+
+ C21      BY
+    CONF1_T1           0.000      0.000    999.000    999.000
+
+ IS_CONF2 BY
+    CONF2_T1           1.000      0.000    999.000    999.000
+    CONF2_T2           1.000      0.000    999.000    999.000
+
+ IS_CONF4 BY
+    CONF4_T1           1.000      0.000    999.000    999.000
+    CONF4_T2           1.000      0.000    999.000    999.000
+
+ IS_CONF5 BY
+    CONF5_T1           1.000      0.000    999.000    999.000
+    CONF5_T2           1.000      0.000    999.000    999.000
+    CONF6_T1           1.000      0.000    999.000    999.000
+    CONF6_T2           1.000      0.000    999.000    999.000
+
+ TAU2     ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1     ON
+    M_ACH              0.165      0.057      2.883      0.004
+
+ C21      ON
+    TAU1              -0.181      0.039     -4.671      0.000
+    M_ACH              0.033      0.047      0.705      0.481
+
+ TAU1     ON
+    SAMPLE             0.079      0.071      1.110      0.267
+    GROUPER            0.047      0.091      0.516      0.606
+    GROUPSE            0.015      0.088      0.172      0.863
+
+ C21      ON
+    SAMPLE            -0.038      0.061     -0.621      0.534
+    GROUPER            0.032      0.067      0.469      0.639
+    GROUPSE           -0.004      0.069     -0.064      0.949
+
+ TAU1     WITH
+    IS_CONF2           0.000      0.000    999.000    999.000
+    IS_CONF4           0.000      0.000    999.000    999.000
+    IS_CONF56          0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_CONF2           0.000      0.000    999.000    999.000
+    IS_CONF4           0.000      0.000    999.000    999.000
+    IS_CONF56          0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_CONF2           0.000      0.000    999.000    999.000
+    IS_CONF4           0.000      0.000    999.000    999.000
+    IS_CONF56          0.000      0.000    999.000    999.000
+
+ IS_CONF2 WITH
+    IS_CONF4           0.080      0.020      4.086      0.000
+    IS_CONF56          0.079      0.017      4.666      0.000
+    M_ACH              0.099      0.021      4.618      0.000
+
+ IS_CONF4 WITH
+    IS_CONF56          0.087      0.017      5.245      0.000
+    M_ACH              0.034      0.021      1.627      0.104
+
+ IS_CONF5 WITH
+    M_ACH              0.090      0.017      5.183      0.000
+
+ ACH1_T1  WITH
+    ACH2_T1            0.356      0.042      8.401      0.000
+
+ Intercepts
+    CONF1_T1           3.104      0.074     41.718      0.000
+    CONF2_T1           3.038      0.064     47.548      0.000
+    CONF3_T1           3.055      0.078     38.940      0.000
+    CONF4_T1           3.402      0.064     53.364      0.000
+    CONF5_T1           3.346      0.056     59.852      0.000
+    CONF6_T1           3.271      0.064     50.817      0.000
+    CONF1_T2           3.104      0.074     41.718      0.000
+    CONF2_T2           3.038      0.064     47.548      0.000
+    CONF3_T2           3.055      0.078     38.940      0.000
+    CONF4_T2           3.402      0.064     53.364      0.000
+    CONF5_T2           3.346      0.056     59.852      0.000
+    CONF6_T2           3.271      0.064     50.817      0.000
+    ACH1_T1            0.001      0.039      0.034      0.973
+    ACH2_T1            0.001      0.039      0.033      0.974
+    ACH3_T1            0.002      0.039      0.044      0.965
+    ACH4_T1            0.002      0.039      0.044      0.965
+    ACH5_T1            0.002      0.039      0.049      0.961
+    ACH6_T1            0.002      0.039      0.040      0.968
+    TAU1               0.000      0.000    999.000    999.000
+    C21                0.063      0.053      1.186      0.236
+
+ Variances
+    M_ACH              0.510      0.053      9.599      0.000
+    IS_CONF2           0.237      0.030      7.860      0.000
+    IS_CONF4           0.216      0.027      8.005      0.000
+    IS_CONF56          0.134      0.016      8.130      0.000
+
+ Residual Variances
+    CONF1_T1           0.252      0.027      9.465      0.000
+    CONF2_T1           0.248      0.033      7.551      0.000
+    CONF3_T1           0.139      0.015      9.182      0.000
+    CONF4_T1           0.222      0.028      7.933      0.000
+    CONF5_T1           0.278      0.022     12.582      0.000
+    CONF6_T1           0.226      0.025      9.198      0.000
+    CONF1_T2           0.213      0.024      8.759      0.000
+    CONF2_T2           0.186      0.030      6.261      0.000
+    CONF3_T2           0.140      0.019      7.459      0.000
+    CONF4_T2           0.169      0.023      7.441      0.000
+    CONF5_T2           0.229      0.026      8.825      0.000
+    CONF6_T2           0.199      0.033      6.125      0.000
+    ACH1_T1            0.696      0.054     12.829      0.000
+    ACH2_T1            0.717      0.055     13.049      0.000
+    ACH3_T1            0.478      0.037     12.950      0.000
+    ACH4_T1            0.490      0.038     12.842      0.000
+    ACH5_T1            0.368      0.032     11.355      0.000
+    ACH6_T1            0.578      0.044     13.126      0.000
+    TAU1               0.705      0.045     15.602      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.213      0.026      8.106      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.291E-02
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    CONF1_T1           0.861      0.015     56.303      0.000
+    CONF2_T1           0.685      0.026     26.567      0.000
+    CONF3_T1           0.926      0.009    106.308      0.000
+    CONF4_T1           0.717      0.026     27.162      0.000
+    CONF5_T1           0.666      0.023     28.680      0.000
+    CONF6_T1           0.756      0.020     37.884      0.000
+
+ TAU2     BY
+    CONF1_T2           0.876      0.016     55.470      0.000
+    CONF2_T2           0.703      0.027     26.439      0.000
+    CONF3_T2           0.923      0.010     88.222      0.000
+    CONF4_T2           0.733      0.026     28.718      0.000
+    CONF5_T2           0.683      0.027     24.896      0.000
+    CONF6_T2           0.763      0.025     30.859      0.000
+
+ M_ACH    BY
+    ACH4_T1            0.714      0.026     27.462      0.000
+    ACH2_T1            0.532      0.036     14.694      0.000
+    ACH3_T1            0.722      0.026     28.210      0.000
+    ACH1_T1            0.551      0.038     14.583      0.000
+    ACH5_T1            0.795      0.021     37.452      0.000
+    ACH6_T1            0.650      0.033     19.519      0.000
+
+ C21      BY
+    CONF1_T1           0.000      0.000    999.000    999.000
+
+ IS_CONF2 BY
+    CONF2_T1           0.496      0.033     15.177      0.000
+    CONF2_T2           0.516      0.034     15.012      0.000
+
+ IS_CONF4 BY
+    CONF4_T1           0.485      0.029     16.514      0.000
+    CONF4_T2           0.503      0.031     16.228      0.000
+
+ IS_CONF5 BY
+    CONF5_T1           0.415      0.026     15.757      0.000
+    CONF5_T2           0.431      0.027     15.908      0.000
+    CONF6_T1           0.386      0.024     15.914      0.000
+    CONF6_T2           0.395      0.025     15.599      0.000
+
+ TAU2     ON
+    TAU1               1.014      0.031     32.872      0.000
+    C21                0.581      0.045     13.037      0.000
+
+ TAU1     ON
+    M_ACH              0.139      0.047      2.940      0.003
+
+ C21      ON
+    TAU1              -0.316      0.057     -5.531      0.000
+    M_ACH              0.049      0.069      0.711      0.477
+
+ TAU1     ON
+    SAMPLE             0.093      0.084      1.113      0.266
+    GROUPER            0.055      0.107      0.516      0.606
+    GROUPSE            0.018      0.104      0.172      0.863
+
+ C21      ON
+    SAMPLE            -0.078      0.125     -0.626      0.531
+    GROUPER            0.065      0.138      0.471      0.637
+    GROUPSE           -0.009      0.142     -0.064      0.949
+
+ TAU1     WITH
+    IS_CONF2           0.000      0.000    999.000    999.000
+    IS_CONF4           0.000      0.000    999.000    999.000
+    IS_CONF56          0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_CONF2         999.000    999.000    999.000    999.000
+    IS_CONF4         999.000    999.000    999.000    999.000
+    IS_CONF56        999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_CONF2           0.000      0.000    999.000    999.000
+    IS_CONF4           0.000      0.000    999.000    999.000
+    IS_CONF56          0.000      0.000    999.000    999.000
+
+ IS_CONF2 WITH
+    IS_CONF4           0.353      0.080      4.401      0.000
+    IS_CONF56          0.442      0.076      5.793      0.000
+    M_ACH              0.284      0.058      4.915      0.000
+
+ IS_CONF4 WITH
+    IS_CONF56          0.510      0.074      6.880      0.000
+    M_ACH              0.103      0.061      1.671      0.095
+
+ IS_CONF5 WITH
+    M_ACH              0.343      0.059      5.838      0.000
+
+ ACH1_T1  WITH
+    ACH2_T1            0.504      0.038     13.135      0.000
+
+ Intercepts
+    CONF1_T1           3.148      0.106     29.622      0.000
+    CONF2_T1           3.097      0.092     33.628      0.000
+    CONF3_T1           3.103      0.102     30.296      0.000
+    CONF4_T1           3.547      0.114     31.090      0.000
+    CONF5_T1           3.795      0.112     33.841      0.000
+    CONF6_T1           3.453      0.106     32.576      0.000
+    CONF1_T2           3.247      0.118     27.610      0.000
+    CONF2_T2           3.222      0.110     29.249      0.000
+    CONF3_T2           3.138      0.115     27.372      0.000
+    CONF4_T2           3.680      0.132     27.847      0.000
+    CONF5_T2           3.945      0.126     31.257      0.000
+    CONF6_T2           3.533      0.127     27.850      0.000
+    ACH1_T1            0.001      0.039      0.034      0.973
+    ACH2_T1            0.001      0.039      0.033      0.974
+    ACH3_T1            0.002      0.039      0.044      0.965
+    ACH4_T1            0.002      0.039      0.044      0.965
+    ACH5_T1            0.002      0.039      0.049      0.961
+    ACH6_T1            0.002      0.039      0.040      0.968
+    TAU1               0.000      0.000    999.000    999.000
+    C21                0.129      0.111      1.164      0.245
+
+ Variances
+    M_ACH              1.000      0.000    999.000    999.000
+    IS_CONF2           1.000      0.000    999.000    999.000
+    IS_CONF4           1.000      0.000    999.000    999.000
+    IS_CONF56          1.000      0.000    999.000    999.000
+
+ Residual Variances
+    CONF1_T1           0.259      0.026      9.844      0.000
+    CONF2_T1           0.257      0.032      8.028      0.000
+    CONF3_T1           0.143      0.016      8.871      0.000
+    CONF4_T1           0.241      0.030      8.144      0.000
+    CONF5_T1           0.358      0.027     13.301      0.000
+    CONF6_T1           0.252      0.026      9.866      0.000
+    CONF1_T2           0.233      0.028      8.435      0.000
+    CONF2_T2           0.209      0.031      6.809      0.000
+    CONF3_T2           0.148      0.019      7.635      0.000
+    CONF4_T2           0.198      0.025      7.928      0.000
+    CONF5_T2           0.319      0.033      9.732      0.000
+    CONF6_T2           0.232      0.034      6.921      0.000
+    ACH1_T1            0.696      0.042     16.714      0.000
+    ACH2_T1            0.717      0.039     18.597      0.000
+    ACH3_T1            0.478      0.037     12.926      0.000
+    ACH4_T1            0.490      0.037     13.182      0.000
+    ACH5_T1            0.368      0.034     10.887      0.000
+    ACH6_T1            0.578      0.043     13.350      0.000
+    TAU1               0.978      0.014     72.038      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.899      0.036     24.880      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    CONF1_T1           0.741      0.026     28.151      0.000
+    CONF2_T1           0.743      0.032     23.186      0.000
+    CONF3_T1           0.857      0.016     53.154      0.000
+    CONF4_T1           0.759      0.030     25.632      0.000
+    CONF5_T1           0.642      0.027     23.857      0.000
+    CONF6_T1           0.748      0.026     29.309      0.000
+    CONF1_T2           0.767      0.028     27.735      0.000
+    CONF2_T2           0.791      0.031     25.728      0.000
+    CONF3_T2           0.852      0.019     44.111      0.000
+    CONF4_T2           0.802      0.025     32.110      0.000
+    CONF5_T2           0.681      0.033     20.822      0.000
+    CONF6_T2           0.768      0.034     22.885      0.000
+    ACH1_T1            0.304      0.042      7.292      0.000
+    ACH2_T1            0.283      0.039      7.347      0.000
+    ACH3_T1            0.522      0.037     14.105      0.000
+    ACH4_T1            0.510      0.037     13.731      0.000
+    ACH5_T1            0.632      0.034     18.726      0.000
+    ACH6_T1            0.422      0.043      9.760      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.022      0.014      1.592      0.111
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.101      0.036      2.803      0.005
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    CONF1_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF2_T1         0.705       0.726       0.737       0.792       0.848       0.858       0.879
+    CONF3_T1         1.013       1.028       1.035       1.074       1.113       1.120       1.135
+    CONF4_T1         0.717       0.739       0.750       0.810       0.869       0.881       0.903
+    CONF5_T1         0.613       0.632       0.642       0.692       0.742       0.752       0.771
+    CONF6_T1         0.768       0.786       0.795       0.844       0.892       0.902       0.920
+
+ TAU2     BY
+    CONF1_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF2_T2         0.705       0.726       0.737       0.792       0.848       0.858       0.879
+    CONF3_T2         1.013       1.028       1.035       1.074       1.113       1.120       1.135
+    CONF4_T2         0.717       0.739       0.750       0.810       0.869       0.881       0.903
+    CONF5_T2         0.613       0.632       0.642       0.692       0.742       0.752       0.771
+    CONF6_T2         0.768       0.786       0.795       0.844       0.892       0.902       0.920
+
+ M_ACH    BY
+    ACH4_T1          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    ACH2_T1          0.565       0.608       0.630       0.745       0.860       0.882       0.925
+    ACH3_T1          0.838       0.879       0.901       1.011       1.122       1.143       1.185
+    ACH1_T1          0.617       0.654       0.673       0.772       0.870       0.889       0.926
+    ACH5_T1          0.956       0.994       1.013       1.113       1.214       1.233       1.271
+    ACH6_T1          0.718       0.764       0.787       0.910       1.032       1.056       1.102
+
+ C21      BY
+    CONF1_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONF2 BY
+    CONF2_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF2_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_CONF4 BY
+    CONF4_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF4_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_CONF5 BY
+    CONF5_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF5_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF6_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF6_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_ACH            0.018       0.053       0.071       0.165       0.259       0.277       0.313
+
+ C21      ON
+    TAU1            -0.281      -0.257      -0.245      -0.181      -0.117      -0.105      -0.081
+    M_ACH           -0.088      -0.059      -0.044       0.033       0.111       0.126       0.155
+
+ TAU1     ON
+    SAMPLE          -0.105      -0.061      -0.038       0.079       0.197       0.219       0.263
+    GROUPER         -0.187      -0.131      -0.103       0.047       0.196       0.225       0.281
+    GROUPSE         -0.213      -0.158      -0.130       0.015       0.161       0.189       0.243
+
+ C21      ON
+    SAMPLE          -0.196      -0.158      -0.139      -0.038       0.063       0.082       0.120
+    GROUPER         -0.142      -0.100      -0.079       0.032       0.142       0.163       0.205
+    GROUPSE         -0.182      -0.139      -0.118      -0.004       0.109       0.131       0.173
+
+ TAU1     WITH
+    IS_CONF2         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF56        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_CONF2         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF56        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_CONF2         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF56        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONF2 WITH
+    IS_CONF4         0.030       0.042       0.048       0.080       0.112       0.118       0.130
+    IS_CONF56        0.035       0.046       0.051       0.079       0.107       0.112       0.122
+    M_ACH            0.044       0.057       0.064       0.099       0.134       0.141       0.154
+
+ IS_CONF4 WITH
+    IS_CONF56        0.044       0.054       0.060       0.087       0.114       0.119       0.129
+    M_ACH           -0.020      -0.007       0.000       0.034       0.069       0.075       0.088
+
+ IS_CONF5 WITH
+    M_ACH            0.045       0.056       0.061       0.090       0.118       0.123       0.134
+
+ ACH1_T1  WITH
+    ACH2_T1          0.247       0.273       0.286       0.356       0.426       0.439       0.465
+
+ Intercepts
+    CONF1_T1         2.912       2.958       2.981       3.104       3.226       3.249       3.295
+    CONF2_T1         2.874       2.913       2.933       3.038       3.144       3.164       3.203
+    CONF3_T1         2.853       2.902       2.926       3.055       3.184       3.209       3.257
+    CONF4_T1         3.237       3.277       3.297       3.402       3.507       3.527       3.566
+    CONF5_T1         3.202       3.237       3.254       3.346       3.438       3.456       3.490
+    CONF6_T1         3.106       3.145       3.166       3.271       3.377       3.398       3.437
+    CONF1_T2         2.912       2.958       2.981       3.104       3.226       3.249       3.295
+    CONF2_T2         2.874       2.913       2.933       3.038       3.144       3.164       3.203
+    CONF3_T2         2.853       2.902       2.926       3.055       3.184       3.209       3.257
+    CONF4_T2         3.237       3.277       3.297       3.402       3.507       3.527       3.566
+    CONF5_T2         3.202       3.237       3.254       3.346       3.438       3.456       3.490
+    CONF6_T2         3.106       3.145       3.166       3.271       3.377       3.398       3.437
+    ACH1_T1         -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    ACH2_T1         -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    ACH3_T1         -0.098      -0.075      -0.062       0.002       0.066       0.078       0.102
+    ACH4_T1         -0.098      -0.074      -0.062       0.002       0.066       0.078       0.102
+    ACH5_T1         -0.098      -0.074      -0.062       0.002       0.066       0.078       0.102
+    ACH6_T1         -0.099      -0.075      -0.062       0.002       0.065       0.078       0.102
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.074      -0.041      -0.024       0.063       0.150       0.167       0.199
+
+ Variances
+    M_ACH            0.373       0.406       0.423       0.510       0.598       0.615       0.647
+    IS_CONF2         0.159       0.178       0.187       0.237       0.287       0.296       0.315
+    IS_CONF4         0.147       0.163       0.172       0.216       0.261       0.269       0.286
+    IS_CONF56        0.091       0.102       0.107       0.134       0.161       0.166       0.176
+
+ Residual Variances
+    CONF1_T1         0.183       0.200       0.208       0.252       0.296       0.304       0.320
+    CONF2_T1         0.163       0.183       0.194       0.248       0.301       0.312       0.332
+    CONF3_T1         0.100       0.109       0.114       0.139       0.164       0.168       0.178
+    CONF4_T1         0.150       0.167       0.176       0.222       0.268       0.276       0.294
+    CONF5_T1         0.221       0.235       0.242       0.278       0.315       0.322       0.335
+    CONF6_T1         0.163       0.178       0.186       0.226       0.267       0.274       0.289
+    CONF1_T2         0.150       0.165       0.173       0.213       0.253       0.261       0.276
+    CONF2_T2         0.110       0.128       0.137       0.186       0.235       0.244       0.263
+    CONF3_T2         0.092       0.103       0.109       0.140       0.171       0.177       0.188
+    CONF4_T2         0.111       0.125       0.132       0.169       0.207       0.214       0.228
+    CONF5_T2         0.162       0.178       0.186       0.229       0.272       0.280       0.296
+    CONF6_T2         0.115       0.135       0.146       0.199       0.253       0.263       0.283
+    ACH1_T1          0.557       0.590       0.607       0.696       0.786       0.803       0.836
+    ACH2_T1          0.575       0.609       0.627       0.717       0.807       0.825       0.859
+    ACH3_T1          0.383       0.406       0.418       0.478       0.539       0.551       0.574
+    ACH4_T1          0.392       0.415       0.427       0.490       0.553       0.565       0.588
+    ACH5_T1          0.284       0.304       0.315       0.368       0.421       0.431       0.451
+    ACH6_T1          0.465       0.492       0.505       0.578       0.650       0.664       0.691
+    TAU1             0.588       0.616       0.630       0.705       0.779       0.793       0.821
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.145       0.161       0.170       0.213       0.256       0.264       0.280
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    CONF1_T1         0.821       0.831       0.836       0.861       0.886       0.891       0.900
+    CONF2_T1         0.619       0.635       0.643       0.685       0.728       0.736       0.752
+    CONF3_T1         0.903       0.909       0.911       0.926       0.940       0.943       0.948
+    CONF4_T1         0.649       0.665       0.673       0.717       0.760       0.768       0.785
+    CONF5_T1         0.606       0.620       0.628       0.666       0.704       0.711       0.726
+    CONF6_T1         0.704       0.717       0.723       0.756       0.789       0.795       0.807
+
+ TAU2     BY
+    CONF1_T2         0.835       0.845       0.850       0.876       0.902       0.907       0.916
+    CONF2_T2         0.635       0.651       0.659       0.703       0.747       0.755       0.772
+    CONF3_T2         0.896       0.903       0.906       0.923       0.941       0.944       0.950
+    CONF4_T2         0.668       0.683       0.691       0.733       0.775       0.783       0.799
+    CONF5_T2         0.612       0.629       0.638       0.683       0.728       0.737       0.754
+    CONF6_T2         0.699       0.714       0.722       0.763       0.803       0.811       0.827
+
+ M_ACH    BY
+    ACH4_T1          0.647       0.663       0.671       0.714       0.757       0.765       0.781
+    ACH2_T1          0.439       0.461       0.473       0.532       0.592       0.603       0.625
+    ACH3_T1          0.656       0.672       0.680       0.722       0.764       0.773       0.788
+    ACH1_T1          0.454       0.477       0.489       0.551       0.613       0.625       0.648
+    ACH5_T1          0.741       0.754       0.760       0.795       0.830       0.837       0.850
+    ACH6_T1          0.564       0.585       0.595       0.650       0.705       0.715       0.736
+
+ C21      BY
+    CONF1_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONF2 BY
+    CONF2_T1         0.412       0.432       0.442       0.496       0.550       0.560       0.580
+    CONF2_T2         0.428       0.449       0.460       0.516       0.573       0.584       0.605
+
+ IS_CONF4 BY
+    CONF4_T1         0.409       0.427       0.437       0.485       0.533       0.543       0.561
+    CONF4_T2         0.423       0.442       0.452       0.503       0.554       0.564       0.583
+
+ IS_CONF5 BY
+    CONF5_T1         0.347       0.363       0.372       0.415       0.458       0.467       0.483
+    CONF5_T2         0.362       0.378       0.387       0.431       0.476       0.485       0.501
+    CONF6_T1         0.324       0.339       0.346       0.386       0.426       0.434       0.449
+    CONF6_T2         0.330       0.346       0.354       0.395       0.437       0.445       0.460
+
+ TAU2     ON
+    TAU1             0.934       0.953       0.963       1.014       1.065       1.074       1.093
+    C21              0.466       0.494       0.508       0.581       0.655       0.669       0.696
+
+ TAU1     ON
+    M_ACH            0.017       0.046       0.061       0.139       0.217       0.232       0.261
+
+ C21      ON
+    TAU1            -0.464      -0.428      -0.410      -0.316      -0.222      -0.204      -0.169
+    M_ACH           -0.128      -0.086      -0.064       0.049       0.162       0.183       0.225
+
+ TAU1     ON
+    SAMPLE          -0.123      -0.071      -0.045       0.093       0.231       0.258       0.309
+    GROUPER         -0.220      -0.154      -0.121       0.055       0.231       0.265       0.331
+    GROUPSE         -0.250      -0.186      -0.153       0.018       0.189       0.222       0.286
+
+ C21      ON
+    SAMPLE          -0.400      -0.323      -0.283      -0.078       0.127       0.167       0.243
+    GROUPER         -0.290      -0.205      -0.162       0.065       0.291       0.335       0.420
+    GROUPSE         -0.374      -0.287      -0.242      -0.009       0.224       0.268       0.355
+
+ TAU1     WITH
+    IS_CONF2         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF56        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_CONF2       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_CONF4       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_CONF56      999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_CONF2         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF56        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONF2 WITH
+    IS_CONF4         0.146       0.196       0.221       0.353       0.485       0.510       0.560
+    IS_CONF56        0.246       0.293       0.317       0.442       0.568       0.592       0.639
+    M_ACH            0.135       0.171       0.189       0.284       0.379       0.397       0.433
+
+ IS_CONF4 WITH
+    IS_CONF56        0.319       0.364       0.388       0.510       0.631       0.655       0.700
+    M_ACH           -0.056      -0.018       0.002       0.103       0.204       0.223       0.261
+
+ IS_CONF5 WITH
+    M_ACH            0.192       0.228       0.246       0.343       0.439       0.458       0.494
+
+ ACH1_T1  WITH
+    ACH2_T1          0.405       0.429       0.441       0.504       0.567       0.579       0.603
+
+ Intercepts
+    CONF1_T1         2.874       2.940       2.973       3.148       3.323       3.356       3.422
+    CONF2_T1         2.860       2.917       2.946       3.097       3.249       3.278       3.334
+    CONF3_T1         2.839       2.902       2.934       3.103       3.271       3.303       3.366
+    CONF4_T1         3.253       3.324       3.360       3.547       3.735       3.771       3.841
+    CONF5_T1         3.506       3.575       3.610       3.795       3.979       4.014       4.083
+    CONF6_T1         3.180       3.245       3.278       3.453       3.627       3.660       3.726
+    CONF1_T2         2.944       3.016       3.053       3.247       3.440       3.477       3.550
+    CONF2_T2         2.939       3.006       3.041       3.222       3.404       3.438       3.506
+    CONF3_T2         2.842       2.913       2.949       3.138       3.326       3.362       3.433
+    CONF4_T2         3.340       3.421       3.463       3.680       3.898       3.939       4.021
+    CONF5_T2         3.620       3.698       3.738       3.945       4.153       4.193       4.270
+    CONF6_T2         3.206       3.285       3.325       3.533       3.742       3.782       3.860
+    ACH1_T1         -0.099      -0.075      -0.063       0.001       0.065       0.078       0.101
+    ACH2_T1         -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    ACH3_T1         -0.098      -0.074      -0.062       0.002       0.066       0.078       0.102
+    ACH4_T1         -0.098      -0.075      -0.062       0.002       0.066       0.078       0.102
+    ACH5_T1         -0.098      -0.074      -0.062       0.002       0.066       0.078       0.102
+    ACH6_T1         -0.099      -0.075      -0.062       0.002       0.065       0.078       0.102
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.157      -0.088      -0.053       0.129       0.312       0.347       0.415
+
+ Variances
+    M_ACH            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_CONF2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_CONF4         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_CONF56        1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    CONF1_T1         0.191       0.207       0.216       0.259       0.302       0.311       0.327
+    CONF2_T1         0.175       0.194       0.204       0.257       0.310       0.320       0.340
+    CONF3_T1         0.101       0.111       0.116       0.143       0.170       0.175       0.185
+    CONF4_T1         0.165       0.183       0.192       0.241       0.290       0.299       0.317
+    CONF5_T1         0.289       0.305       0.314       0.358       0.402       0.411       0.427
+    CONF6_T1         0.186       0.202       0.210       0.252       0.294       0.302       0.318
+    CONF1_T2         0.162       0.179       0.188       0.233       0.279       0.287       0.304
+    CONF2_T2         0.130       0.149       0.159       0.209       0.260       0.270       0.288
+    CONF3_T2         0.098       0.110       0.116       0.148       0.179       0.185       0.197
+    CONF4_T2         0.134       0.149       0.157       0.198       0.239       0.247       0.262
+    CONF5_T2         0.234       0.254       0.265       0.319       0.372       0.383       0.403
+    CONF6_T2         0.146       0.166       0.177       0.232       0.287       0.298       0.319
+    ACH1_T1          0.589       0.615       0.628       0.696       0.765       0.778       0.804
+    ACH2_T1          0.618       0.641       0.653       0.717       0.780       0.792       0.816
+    ACH3_T1          0.383       0.406       0.417       0.478       0.539       0.551       0.573
+    ACH4_T1          0.394       0.417       0.429       0.490       0.551       0.563       0.586
+    ACH5_T1          0.281       0.301       0.312       0.368       0.423       0.434       0.455
+    ACH6_T1          0.466       0.493       0.507       0.578       0.649       0.663       0.689
+    TAU1             0.943       0.952       0.956       0.978       1.001       1.005       1.013
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.806       0.828       0.839       0.899       0.958       0.970       0.992
+
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\emotionalresilience\main\lc_er_co
+
+     Beginning Time:  11:31:37
+        Ending Time:  11:31:38
+       Elapsed Time:  00:00:01
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen
