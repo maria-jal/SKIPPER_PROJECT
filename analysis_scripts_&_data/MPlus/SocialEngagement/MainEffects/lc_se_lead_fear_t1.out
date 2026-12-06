@@ -1,0 +1,1182 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+11/02/2026  11:45 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Leadership skill - FEAR
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1;
+
+  DEFINE: standardize FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+
+  MODEL:
+  TAU1 by lead3_t1
+          lead2_t1 (a)
+          lead1_t1 (b)
+          lead4_t1 (c)
+          lead5_t1 (d)
+          lead6_t1 (e);
+  TAU2 by lead3_t2
+          lead2_t2 (a)
+          lead1_t2 (b)
+          lead4_t2 (c)
+          lead5_t2 (d)
+          lead6_t2 (e);
+
+  M_FEAR by FEAR1_t1
+         FEAR2_t1
+         FEAR3_t1
+         FEAR4_t1
+         FEAR5_t1
+         FEAR6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by lead3_t1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_FEAR;
+  C21 on TAU1 (gamma12);
+  C21 on sample groupER groupSE M_FEAR;
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+  ! intercepts are set equal across time for the same variable
+  [lead3_t1 lead3_t2] (k);
+  [lead2_t1 lead2_t2] (f);
+  [lead1_t1 lead1_t2] (g);
+  [lead4_t1 lead4_t2] (h);
+  [lead5_t1 lead5_t2] (i);
+  [lead6_t1 lead6_t2] (j);
+
+  ! measurement error variances
+  lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1;
+  lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2;
+
+
+  ! indicator-specific (IS) factors
+  IS_LEAD5 by lead5_t1@1 lead5_t2@1;
+  IS_LEAD4 by lead4_t1@1 lead4_t2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_LEAD5@0 IS_LEAD4@0;
+
+  ! covariances
+  FEAR3_t1 with FEAR5_t1;
+  IS_LEAD5 with IS_LEAD4;
+
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Leadership skill - FEAR
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   18
+Number of independent variables                                  3
+Number of continuous latent variables                            6
+
+Observed dependent variables
+
+  Continuous
+   LEAD1_T1    LEAD2_T1    LEAD3_T1    LEAD4_T1    LEAD5_T1    LEAD6_T1
+   LEAD1_T2    LEAD2_T2    LEAD3_T2    LEAD4_T2    LEAD5_T2    LEAD6_T2
+   FEAR1_T1    FEAR2_T1    FEAR3_T1    FEAR4_T1    FEAR5_T1    FEAR6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_FEAR      C21         IS_LEAD5    IS_LEAD4
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Maximum number of iterations                                  1000
+Convergence criterion                                    0.500D-04
+Maximum number of steepest descent iterations                   20
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+
+Input data file(s)
+  data.dat
+
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns            11
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT
+
+
+           Covariance Coverage
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       0.978
+ LEAD2_T1       0.978         0.978
+ LEAD3_T1       0.978         0.978         0.978
+ LEAD4_T1       0.978         0.978         0.978         0.978
+ LEAD5_T1       0.978         0.978         0.978         0.978         0.978
+ LEAD6_T1       0.978         0.978         0.978         0.978         0.978
+ LEAD1_T2       0.546         0.546         0.546         0.546         0.546
+ LEAD2_T2       0.538         0.538         0.538         0.538         0.538
+ LEAD3_T2       0.534         0.534         0.534         0.534         0.534
+ LEAD4_T2       0.534         0.534         0.534         0.534         0.534
+ LEAD5_T2       0.531         0.531         0.531         0.531         0.531
+ LEAD6_T2       0.529         0.529         0.529         0.529         0.529
+ FEAR1_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR2_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR3_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR4_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR5_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR6_T1       0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       0.978
+ LEAD1_T2       0.546         0.566
+ LEAD2_T2       0.538         0.559         0.559
+ LEAD3_T2       0.534         0.554         0.554         0.554
+ LEAD4_T2       0.534         0.554         0.554         0.554         0.554
+ LEAD5_T2       0.531         0.551         0.551         0.551         0.551
+ LEAD6_T2       0.529         0.550         0.550         0.550         0.550
+ FEAR1_T1       0.969         0.544         0.537         0.532         0.532
+ FEAR2_T1       0.969         0.544         0.537         0.532         0.532
+ FEAR3_T1       0.969         0.544         0.537         0.532         0.532
+ FEAR4_T1       0.969         0.544         0.537         0.532         0.532
+ FEAR5_T1       0.969         0.544         0.537         0.532         0.532
+ FEAR6_T1       0.969         0.544         0.537         0.532         0.532
+ GROUPER        0.978         0.566         0.559         0.554         0.554
+ GROUPSE        0.978         0.566         0.559         0.554         0.554
+ SAMPLE         0.978         0.566         0.559         0.554         0.554
+
+
+           Covariance Coverage
+              LEAD5_T2      LEAD6_T2      FEAR1_T1      FEAR2_T1      FEAR3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       0.551
+ LEAD6_T2       0.550         0.550
+ FEAR1_T1       0.529         0.528         0.972
+ FEAR2_T1       0.529         0.528         0.972         0.972
+ FEAR3_T1       0.529         0.528         0.972         0.972         0.972
+ FEAR4_T1       0.529         0.528         0.972         0.972         0.972
+ FEAR5_T1       0.529         0.528         0.972         0.972         0.972
+ FEAR6_T1       0.529         0.528         0.972         0.972         0.972
+ GROUPER        0.551         0.550         0.972         0.972         0.972
+ GROUPSE        0.551         0.550         0.972         0.972         0.972
+ SAMPLE         0.551         0.550         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              FEAR4_T1      FEAR5_T1      FEAR6_T1      GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ FEAR4_T1       0.972
+ FEAR5_T1       0.972         0.972
+ FEAR6_T1       0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         1.000
+ GROUPSE        0.972         0.972         0.972         1.000         1.000
+ SAMPLE         0.972         0.972         0.972         1.000         1.000
+
+
+           Covariance Coverage
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+                3.029         3.083         3.006         3.680         2.634
+
+
+           Means
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+                2.828         3.072         3.146         3.012         3.726
+
+
+           Means
+              LEAD5_T2      LEAD6_T2      FEAR1_T1      FEAR2_T1      FEAR3_T1
+              ________      ________      ________      ________      ________
+                2.654         2.901         0.002         0.000         0.000
+
+
+           Means
+              FEAR4_T1      FEAR5_T1      FEAR6_T1      GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+                0.000         0.000         0.001         0.340         0.400
+
+
+           Means
+              SAMPLE
+              ________
+               -0.185
+
+
+           Covariances
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       0.816
+ LEAD2_T1       0.588         0.963
+ LEAD3_T1       0.722         0.745         1.090
+ LEAD4_T1       0.367         0.385         0.435         0.780
+ LEAD5_T1       0.562         0.516         0.667         0.276         1.359
+ LEAD6_T1       0.502         0.502         0.626         0.301         0.527
+ LEAD1_T2       0.511         0.473         0.606         0.291         0.502
+ LEAD2_T2       0.482         0.569         0.643         0.352         0.460
+ LEAD3_T2       0.559         0.572         0.754         0.354         0.541
+ LEAD4_T2       0.293         0.298         0.347         0.447         0.226
+ LEAD5_T2       0.435         0.427         0.505         0.160         0.885
+ LEAD6_T2       0.467         0.440         0.545         0.252         0.376
+ FEAR1_T1      -0.188        -0.232        -0.225        -0.150        -0.205
+ FEAR2_T1      -0.153        -0.165        -0.163        -0.087        -0.203
+ FEAR3_T1      -0.180        -0.243        -0.252        -0.133        -0.244
+ FEAR4_T1      -0.045        -0.059         0.010        -0.052        -0.019
+ FEAR5_T1      -0.104        -0.161        -0.153        -0.090        -0.182
+ FEAR6_T1      -0.122        -0.148        -0.129        -0.137        -0.125
+ GROUPER        0.054         0.046         0.062         0.007         0.051
+ GROUPSE       -0.063        -0.044        -0.057        -0.003        -0.052
+ SAMPLE        -0.019         0.003        -0.015        -0.007        -0.060
+
+
+           Covariances
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       0.862
+ LEAD1_T2       0.501         0.729
+ LEAD2_T2       0.518         0.580         0.879
+ LEAD3_T2       0.520         0.632         0.688         0.938
+ LEAD4_T2       0.280         0.291         0.401         0.382         0.707
+ LEAD5_T2       0.407         0.472         0.455         0.533         0.214
+ LEAD6_T2       0.553         0.469         0.493         0.553         0.265
+ FEAR1_T1      -0.174        -0.197        -0.237        -0.199        -0.157
+ FEAR2_T1      -0.141        -0.145        -0.197        -0.137        -0.104
+ FEAR3_T1      -0.209        -0.214        -0.295        -0.291        -0.203
+ FEAR4_T1      -0.033        -0.056        -0.100        -0.024        -0.035
+ FEAR5_T1      -0.154        -0.141        -0.175        -0.216        -0.112
+ FEAR6_T1      -0.103        -0.076        -0.136        -0.107        -0.112
+ GROUPER        0.032         0.065         0.063         0.070         0.031
+ GROUPSE       -0.044        -0.029        -0.023        -0.029        -0.006
+ SAMPLE        -0.025        -0.029         0.008         0.002        -0.004
+
+
+           Covariances
+              LEAD5_T2      LEAD6_T2      FEAR1_T1      FEAR2_T1      FEAR3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       1.041
+ LEAD6_T2       0.391         0.767
+ FEAR1_T1      -0.177        -0.186         1.000
+ FEAR2_T1      -0.165        -0.105         0.486         1.000
+ FEAR3_T1      -0.224        -0.182         0.421         0.396         1.000
+ FEAR4_T1       0.001        -0.035         0.398         0.426         0.407
+ FEAR5_T1      -0.178        -0.127         0.401         0.406         0.587
+ FEAR6_T1      -0.064        -0.081         0.483         0.475         0.470
+ GROUPER        0.063         0.049        -0.013        -0.004        -0.057
+ GROUPSE       -0.053        -0.045        -0.005         0.007         0.047
+ SAMPLE        -0.031        -0.004        -0.056        -0.036        -0.032
+
+
+           Covariances
+              FEAR4_T1      FEAR5_T1      FEAR6_T1      GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ FEAR4_T1       1.000
+ FEAR5_T1       0.429         1.000
+ FEAR6_T1       0.529         0.470         1.000
+ GROUPER       -0.007        -0.041        -0.020         0.224
+ GROUPSE       -0.004         0.050        -0.008        -0.136         0.240
+ SAMPLE        -0.051        -0.067        -0.037        -0.008         0.004
+
+
+           Covariances
+              SAMPLE
+              ________
+ SAMPLE         0.216
+
+
+           Correlations
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       1.000
+ LEAD2_T1       0.664         1.000
+ LEAD3_T1       0.765         0.727         1.000
+ LEAD4_T1       0.460         0.444         0.472         1.000
+ LEAD5_T1       0.534         0.451         0.548         0.268         1.000
+ LEAD6_T1       0.598         0.551         0.645         0.367         0.487
+ LEAD1_T2       0.663         0.564         0.680         0.386         0.504
+ LEAD2_T2       0.569         0.618         0.657         0.425         0.421
+ LEAD3_T2       0.639         0.601         0.746         0.414         0.479
+ LEAD4_T2       0.386         0.361         0.395         0.602         0.230
+ LEAD5_T2       0.472         0.427         0.474         0.178         0.744
+ LEAD6_T2       0.591         0.512         0.596         0.326         0.368
+ FEAR1_T1      -0.208        -0.237        -0.215        -0.170        -0.176
+ FEAR2_T1      -0.170        -0.168        -0.156        -0.098        -0.174
+ FEAR3_T1      -0.199        -0.248        -0.241        -0.151        -0.209
+ FEAR4_T1      -0.050        -0.060         0.010        -0.058        -0.016
+ FEAR5_T1      -0.115        -0.164        -0.146        -0.102        -0.156
+ FEAR6_T1      -0.135        -0.151        -0.123        -0.155        -0.107
+ GROUPER        0.125         0.100         0.126         0.017         0.093
+ GROUPSE       -0.142        -0.092        -0.112        -0.007        -0.091
+ SAMPLE        -0.046         0.007        -0.031        -0.016        -0.111
+
+
+           Correlations
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       1.000
+ LEAD1_T2       0.632         1.000
+ LEAD2_T2       0.595         0.725         1.000
+ LEAD3_T2       0.578         0.765         0.758         1.000
+ LEAD4_T2       0.359         0.406         0.509         0.469         1.000
+ LEAD5_T2       0.430         0.542         0.476         0.539         0.249
+ LEAD6_T2       0.681         0.628         0.600         0.653         0.359
+ FEAR1_T1      -0.187        -0.231        -0.253        -0.205        -0.186
+ FEAR2_T1      -0.152        -0.170        -0.210        -0.141        -0.124
+ FEAR3_T1      -0.225        -0.251        -0.315        -0.301        -0.241
+ FEAR4_T1      -0.035        -0.065        -0.107        -0.025        -0.042
+ FEAR5_T1      -0.166        -0.165        -0.187        -0.223        -0.133
+ FEAR6_T1      -0.110        -0.088        -0.145        -0.110        -0.133
+ GROUPER        0.072         0.160         0.142         0.153         0.078
+ GROUPSE       -0.097        -0.069        -0.049        -0.061        -0.014
+ SAMPLE        -0.059        -0.073         0.018         0.005        -0.011
+
+
+           Correlations
+              LEAD5_T2      LEAD6_T2      FEAR1_T1      FEAR2_T1      FEAR3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       1.000
+ LEAD6_T2       0.438         1.000
+ FEAR1_T1      -0.173        -0.212         1.000
+ FEAR2_T1      -0.162        -0.120         0.486         1.000
+ FEAR3_T1      -0.220        -0.208         0.421         0.396         1.000
+ FEAR4_T1       0.001        -0.040         0.398         0.426         0.407
+ FEAR5_T1      -0.175        -0.145         0.401         0.406         0.587
+ FEAR6_T1      -0.063        -0.093         0.483         0.475         0.470
+ GROUPER        0.131         0.118        -0.027        -0.009        -0.121
+ GROUPSE       -0.106        -0.105        -0.010         0.013         0.097
+ SAMPLE        -0.066        -0.011        -0.121        -0.078        -0.069
+
+
+           Correlations
+              FEAR4_T1      FEAR5_T1      FEAR6_T1      GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ FEAR4_T1       1.000
+ FEAR5_T1       0.429         1.000
+ FEAR6_T1       0.529         0.470         1.000
+ GROUPER       -0.014        -0.087        -0.042         1.000
+ GROUPSE       -0.008         0.101        -0.016        -0.586         1.000
+ SAMPLE        -0.109        -0.145        -0.079        -0.038         0.016
+
+
+           Correlations
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -12643.389
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     LEAD1_T1              3.030      -0.071       1.000    3.91%       2.000      3.000      3.000
+             665.000       0.820      -0.408       5.000    3.76%       3.000      4.000
+     LEAD2_T1              3.086       0.037       1.000    3.76%       2.000      3.000      3.000
+             665.000       0.966      -0.622       5.000    7.07%       3.000      4.000
+     LEAD3_T1              3.009      -0.034       1.000    7.07%       2.000      3.000      3.000
+             665.000       1.095      -0.700       5.000    6.77%       3.000      4.000
+     LEAD4_T1              3.684      -0.502       1.000    1.35%       3.000      4.000      4.000
+             665.000       0.781       0.105       5.000   16.24%       4.000      4.000
+     LEAD5_T1              2.632       0.241       1.000   19.25%       2.000      2.000      3.000
+             665.000       1.361      -0.868       5.000    5.86%       3.000      4.000
+     LEAD6_T1              2.830       0.197       1.000    5.71%       2.000      3.000      3.000
+             665.000       0.866      -0.347       5.000    3.76%       3.000      4.000
+     LEAD1_T2              3.055      -0.052       1.000    2.60%       2.000      3.000      3.000
+             385.000       0.717      -0.274       5.000    3.12%       3.000      4.000
+     LEAD2_T2              3.118       0.010       1.000    3.68%       2.000      3.000      3.000
+             380.000       0.883      -0.291       5.000    7.11%       3.000      4.000
+     LEAD3_T2              2.987      -0.008       1.000    6.10%       2.000      3.000      3.000
+             377.000       0.952      -0.406       5.000    5.57%       3.000      4.000
+     LEAD4_T2              3.698      -0.341       1.000    0.53%       3.000      4.000      4.000
+             377.000       0.710      -0.160       5.000   15.92%       4.000      4.000
+     LEAD5_T2              2.688       0.163       1.000   12.27%       2.000      2.000      3.000
+             375.000       1.031      -0.505       5.000    3.73%       3.000      4.000
+     LEAD6_T2              2.888       0.268       1.000    2.67%       2.000      3.000      3.000
+             374.000       0.757      -0.389       5.000    3.21%       3.000      4.000
+     FEAR1_T1              0.000      -0.553      -2.713    1.66%      -1.099     -0.292     -0.292
+             661.000       1.000      -0.278       1.322   19.36%       0.515      0.515
+     FEAR2_T1              0.000      -0.565      -2.879    1.51%      -0.313     -0.313     -0.313
+             661.000       1.000       0.003       1.398   17.10%       0.542      0.542
+     FEAR3_T1              0.000      -0.287      -2.173    4.08%      -0.731     -0.010     -0.010
+             661.000       1.000      -0.765       1.433   16.34%       0.711      0.711
+     FEAR4_T1              0.000      -0.331      -2.616    1.66%      -0.946     -0.111     -0.111
+             661.000       1.000      -0.369       1.559   13.16%      -0.111      0.724
+     FEAR5_T1              0.000      -0.615      -2.322    4.99%      -0.857     -0.124     -0.124
+             661.000       1.000      -0.316       1.341   16.34%       0.609      0.609
+     FEAR6_T1              0.000       0.192      -1.825    6.05%      -1.026     -0.226     -0.226
+             661.000       1.000      -0.638       2.172    4.08%       0.573      0.573
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       59
+
+Loglikelihood
+
+          H0 Value                      -11596.354
+          H0 Scaling Correction Factor      1.1527
+            for MLR
+          H1 Value                      -11407.089
+          H1 Scaling Correction Factor      1.0898
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   23310.708
+          Bayesian (BIC)                 23577.511
+          Sample-Size Adjusted BIC       23390.179
+            (n* = (n + 2) / 24)
+
+Chi-Square Test of Model Fit
+
+          Value                            353.903*
+          Degrees of Freedom                   184
+          P-Value                           0.0000
+          Scaling Correction Factor         1.0696
+            for MLR
+
+*   The chi-square value for MLM, MLMV, MLR, ULSMV, WLSM and WLSMV cannot be used
+    for chi-square difference testing in the regular way.  MLM, MLR and WLSM
+    chi-square difference testing is described on the Mplus website.  MLMV, WLSMV,
+    and ULSMV difference testing is done using the DIFFTEST option.
+
+RMSEA (Root Mean Square Error Of Approximation)
+
+          Estimate                           0.037
+          90 Percent C.I.                    0.031  0.043
+          Probability RMSEA <= .05           1.000
+
+CFI/TLI
+
+          CFI                                0.965
+          TLI                                0.960
+
+Chi-Square Test of Model Fit for the Baseline Model
+
+          Value                           5018.015
+          Degrees of Freedom                   207
+          P-Value                           0.0000
+
+SRMR (Standardized Root Mean Square Residual)
+
+          Value                              0.052
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD3_T1           1.000      0.000    999.000    999.000
+    LEAD2_T1           0.851      0.024     35.230      0.000
+    LEAD1_T1           0.813      0.022     36.724      0.000
+    LEAD4_T1           0.489      0.036     13.427      0.000
+    LEAD5_T1           0.727      0.037     19.590      0.000
+    LEAD6_T1           0.719      0.028     25.413      0.000
+
+ TAU2     BY
+    LEAD3_T2           1.000      0.000    999.000    999.000
+    LEAD2_T2           0.851      0.024     35.230      0.000
+    LEAD1_T2           0.813      0.022     36.724      0.000
+    LEAD4_T2           0.489      0.036     13.427      0.000
+    LEAD5_T2           0.727      0.037     19.590      0.000
+    LEAD6_T2           0.719      0.028     25.413      0.000
+
+ M_FEAR   BY
+    FEAR1_T1           1.000      0.000    999.000    999.000
+    FEAR2_T1           0.991      0.071     13.973      0.000
+    FEAR3_T1           0.948      0.072     13.245      0.000
+    FEAR4_T1           0.976      0.079     12.420      0.000
+    FEAR5_T1           0.942      0.079     11.924      0.000
+    FEAR6_T1           1.119      0.084     13.285      0.000
+
+ C21      BY
+    LEAD3_T1           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 BY
+    LEAD5_T1           1.000      0.000    999.000    999.000
+    LEAD5_T2           1.000      0.000    999.000    999.000
+
+ IS_LEAD4 BY
+    LEAD4_T1           1.000      0.000    999.000    999.000
+    LEAD4_T2           1.000      0.000    999.000    999.000
+
+ TAU2     ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1     ON
+    M_FEAR            -0.367      0.067     -5.508      0.000
+
+ C21      ON
+    TAU1              -0.176      0.033     -5.338      0.000
+    M_FEAR            -0.061      0.052     -1.162      0.245
+
+ TAU1     ON
+    SAMPLE            -0.145      0.078     -1.865      0.062
+    GROUPER            0.134      0.097      1.381      0.167
+    GROUPSE           -0.157      0.095     -1.643      0.100
+
+ C21      ON
+    SAMPLE             0.038      0.061      0.625      0.532
+    GROUPER            0.214      0.065      3.287      0.001
+    GROUPSE            0.182      0.066      2.773      0.006
+
+ TAU1     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4          -0.063      0.023     -2.790      0.005
+    M_FEAR            -0.021      0.026     -0.826      0.409
+
+ IS_LEAD4 WITH
+    M_FEAR            -0.032      0.023     -1.428      0.153
+
+ FEAR3_T1 WITH
+    FEAR5_T1           0.190      0.034      5.570      0.000
+
+ Intercepts
+    LEAD1_T1           3.023      0.064     47.304      0.000
+    LEAD2_T1           3.082      0.067     45.988      0.000
+    LEAD3_T1           2.981      0.077     38.833      0.000
+    LEAD4_T1           3.685      0.046     79.730      0.000
+    LEAD5_T1           2.630      0.064     41.268      0.000
+    LEAD6_T1           2.839      0.060     47.290      0.000
+    LEAD1_T2           3.023      0.064     47.304      0.000
+    LEAD2_T2           3.082      0.067     45.988      0.000
+    LEAD3_T2           2.981      0.077     38.833      0.000
+    LEAD4_T2           3.685      0.046     79.730      0.000
+    LEAD5_T2           2.630      0.064     41.268      0.000
+    LEAD6_T2           2.839      0.060     47.290      0.000
+    FEAR1_T1           0.000      0.039      0.007      0.994
+    FEAR2_T1           0.000      0.039      0.007      0.994
+    FEAR3_T1           0.000      0.039      0.007      0.994
+    FEAR4_T1           0.000      0.039      0.007      0.994
+    FEAR5_T1           0.000      0.039      0.007      0.994
+    FEAR6_T1           0.000      0.039      0.008      0.993
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.093      0.049     -1.882      0.060
+
+ Variances
+    M_FEAR             0.444      0.052      8.464      0.000
+    IS_LEAD5           0.499      0.043     11.539      0.000
+    IS_LEAD4           0.269      0.030      8.890      0.000
+
+ Residual Variances
+    LEAD1_T1           0.237      0.018     13.334      0.000
+    LEAD2_T1           0.363      0.025     14.296      0.000
+    LEAD3_T1           0.196      0.019     10.236      0.000
+    LEAD4_T1           0.290      0.032      9.082      0.000
+    LEAD5_T1           0.353      0.038      9.234      0.000
+    LEAD6_T1           0.410      0.033     12.312      0.000
+    LEAD1_T2           0.197      0.018     10.966      0.000
+    LEAD2_T2           0.265      0.024     10.875      0.000
+    LEAD3_T2           0.186      0.031      6.081      0.000
+    LEAD4_T2           0.247      0.037      6.639      0.000
+    LEAD5_T2           0.164      0.036      4.575      0.000
+    LEAD6_T2           0.347      0.033     10.624      0.000
+    FEAR1_T1           0.556      0.045     12.255      0.000
+    FEAR2_T1           0.564      0.054     10.449      0.000
+    FEAR3_T1           0.601      0.040     15.045      0.000
+    FEAR4_T1           0.577      0.044     13.032      0.000
+    FEAR5_T1           0.606      0.049     12.296      0.000
+    FEAR6_T1           0.444      0.039     11.418      0.000
+    TAU1               0.805      0.050     15.995      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.150      0.024      6.149      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.406E-02
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD3_T1           0.905      0.010     88.241      0.000
+    LEAD2_T1           0.799      0.015     51.963      0.000
+    LEAD1_T1           0.843      0.014     61.197      0.000
+    LEAD4_T1           0.521      0.034     15.309      0.000
+    LEAD5_T1           0.593      0.028     21.281      0.000
+    LEAD6_T1           0.726      0.024     30.652      0.000
+
+ TAU2     BY
+    LEAD3_T2           0.898      0.016     55.006      0.000
+    LEAD2_T2           0.825      0.017     47.405      0.000
+    LEAD1_T2           0.850      0.016     53.688      0.000
+    LEAD4_T2           0.511      0.036     14.125      0.000
+    LEAD5_T2           0.615      0.029     21.364      0.000
+    LEAD6_T2           0.732      0.025     28.954      0.000
+
+ M_FEAR   BY
+    FEAR1_T1           0.666      0.032     20.927      0.000
+    FEAR2_T1           0.661      0.036     18.180      0.000
+    FEAR3_T1           0.632      0.030     20.923      0.000
+    FEAR4_T1           0.650      0.032     20.212      0.000
+    FEAR5_T1           0.628      0.035     17.842      0.000
+    FEAR6_T1           0.746      0.027     27.556      0.000
+
+ C21      BY
+    LEAD3_T1           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 BY
+    LEAD5_T1           0.612      0.025     24.424      0.000
+    LEAD5_T2           0.678      0.028     24.636      0.000
+
+ IS_LEAD4 BY
+    LEAD4_T1           0.586      0.031     19.052      0.000
+    LEAD4_T2           0.614      0.032     19.024      0.000
+
+ TAU2     ON
+    TAU1               1.067      0.031     34.687      0.000
+    C21                0.486      0.041     11.717      0.000
+
+ TAU1     ON
+    M_FEAR            -0.260      0.048     -5.442      0.000
+
+ C21      ON
+    TAU1              -0.386      0.061     -6.372      0.000
+    M_FEAR            -0.095      0.079     -1.194      0.232
+
+ TAU1     ON
+    SAMPLE            -0.154      0.082     -1.876      0.061
+    GROUPER            0.142      0.103      1.379      0.168
+    GROUPSE           -0.167      0.101     -1.645      0.100
+
+ C21      ON
+    SAMPLE             0.090      0.144      0.622      0.534
+    GROUPER            0.498      0.148      3.377      0.001
+    GROUPSE            0.426      0.153      2.784      0.005
+
+ TAU1     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_LEAD5         999.000    999.000    999.000    999.000
+    IS_LEAD4         999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4          -0.172      0.061     -2.821      0.005
+    M_FEAR            -0.045      0.055     -0.828      0.407
+
+ IS_LEAD4 WITH
+    M_FEAR            -0.094      0.065     -1.447      0.148
+
+ FEAR3_T1 WITH
+    FEAR5_T1           0.315      0.047      6.642      0.000
+
+ Intercepts
+    LEAD1_T1           3.334      0.107     31.242      0.000
+    LEAD2_T1           3.075      0.095     32.458      0.000
+    LEAD3_T1           2.867      0.097     29.566      0.000
+    LEAD4_T1           4.167      0.135     30.894      0.000
+    LEAD5_T1           2.280      0.067     33.969      0.000
+    LEAD6_T1           3.048      0.091     33.509      0.000
+    LEAD1_T2           3.588      0.132     27.129      0.000
+    LEAD2_T2           3.387      0.125     27.172      0.000
+    LEAD3_T2           3.038      0.119     25.500      0.000
+    LEAD4_T2           4.362      0.165     26.488      0.000
+    LEAD5_T2           2.525      0.094     26.829      0.000
+    LEAD6_T2           3.281      0.118     27.899      0.000
+    FEAR1_T1           0.000      0.039      0.007      0.994
+    FEAR2_T1           0.000      0.039      0.007      0.994
+    FEAR3_T1           0.000      0.039      0.007      0.994
+    FEAR4_T1           0.000      0.039      0.007      0.994
+    FEAR5_T1           0.000      0.039      0.007      0.994
+    FEAR6_T1           0.000      0.039      0.008      0.993
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.217      0.113     -1.921      0.055
+
+ Variances
+    M_FEAR             1.000      0.000    999.000    999.000
+    IS_LEAD5           1.000      0.000    999.000    999.000
+    IS_LEAD4           1.000      0.000    999.000    999.000
+
+ Residual Variances
+    LEAD1_T1           0.289      0.023     12.413      0.000
+    LEAD2_T1           0.362      0.025     14.714      0.000
+    LEAD3_T1           0.181      0.019      9.752      0.000
+    LEAD4_T1           0.370      0.038      9.827      0.000
+    LEAD5_T1           0.266      0.028      9.354      0.000
+    LEAD6_T1           0.473      0.034     13.736      0.000
+    LEAD1_T2           0.277      0.027     10.273      0.000
+    LEAD2_T2           0.320      0.029     11.156      0.000
+    LEAD3_T2           0.193      0.029      6.583      0.000
+    LEAD4_T2           0.347      0.044      7.855      0.000
+    LEAD5_T2           0.152      0.031      4.955      0.000
+    LEAD6_T2           0.464      0.037     12.521      0.000
+    FEAR1_T1           0.556      0.042     13.095      0.000
+    FEAR2_T1           0.564      0.048     11.739      0.000
+    FEAR3_T1           0.601      0.038     15.765      0.000
+    FEAR4_T1           0.577      0.042     13.779      0.000
+    FEAR5_T1           0.606      0.044     13.718      0.000
+    FEAR6_T1           0.444      0.040     11.010      0.000
+    TAU1               0.909      0.027     33.512      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.818      0.048     16.941      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    LEAD1_T1           0.711      0.023     30.599      0.000
+    LEAD2_T1           0.638      0.025     25.981      0.000
+    LEAD3_T1           0.819      0.019     44.120      0.000
+    LEAD4_T1           0.630      0.038     16.701      0.000
+    LEAD5_T1           0.734      0.028     25.874      0.000
+    LEAD6_T1           0.527      0.034     15.326      0.000
+    LEAD1_T2           0.723      0.027     26.844      0.000
+    LEAD2_T2           0.680      0.029     23.702      0.000
+    LEAD3_T2           0.807      0.029     27.503      0.000
+    LEAD4_T2           0.653      0.044     14.809      0.000
+    LEAD5_T2           0.848      0.031     27.735      0.000
+    LEAD6_T2           0.536      0.037     14.477      0.000
+    FEAR1_T1           0.444      0.042     10.464      0.000
+    FEAR2_T1           0.436      0.048      9.090      0.000
+    FEAR3_T1           0.399      0.038     10.461      0.000
+    FEAR4_T1           0.423      0.042     10.106      0.000
+    FEAR5_T1           0.394      0.044      8.921      0.000
+    FEAR6_T1           0.556      0.040     13.778      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.091      0.027      3.356      0.001
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.182      0.048      3.774      0.000
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD3_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD2_T1         0.789       0.804       0.811       0.851       0.891       0.899       0.913
+    LEAD1_T1         0.756       0.770       0.777       0.813       0.849       0.856       0.870
+    LEAD4_T1         0.395       0.418       0.429       0.489       0.549       0.561       0.583
+    LEAD5_T1         0.631       0.654       0.666       0.727       0.788       0.799       0.822
+    LEAD6_T1         0.646       0.663       0.672       0.719       0.765       0.774       0.792
+
+ TAU2     BY
+    LEAD3_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD2_T2         0.789       0.804       0.811       0.851       0.891       0.899       0.913
+    LEAD1_T2         0.756       0.770       0.777       0.813       0.849       0.856       0.870
+    LEAD4_T2         0.395       0.418       0.429       0.489       0.549       0.561       0.583
+    LEAD5_T2         0.631       0.654       0.666       0.727       0.788       0.799       0.822
+    LEAD6_T2         0.646       0.663       0.672       0.719       0.765       0.774       0.792
+
+ M_FEAR   BY
+    FEAR1_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    FEAR2_T1         0.809       0.852       0.875       0.991       1.108       1.130       1.174
+    FEAR3_T1         0.763       0.807       0.830       0.948       1.065       1.088       1.132
+    FEAR4_T1         0.774       0.822       0.847       0.976       1.105       1.130       1.178
+    FEAR5_T1         0.738       0.787       0.812       0.942       1.072       1.097       1.145
+    FEAR6_T1         0.902       0.954       0.980       1.119       1.257       1.284       1.336
+
+ C21      BY
+    LEAD3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 BY
+    LEAD5_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD5_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_LEAD4 BY
+    LEAD4_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD4_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_FEAR          -0.539      -0.498      -0.477      -0.367      -0.258      -0.237      -0.196
+
+ C21      ON
+    TAU1            -0.261      -0.240      -0.230      -0.176      -0.122      -0.111      -0.091
+    M_FEAR          -0.196      -0.164      -0.147      -0.061       0.025       0.042       0.074
+
+ TAU1     ON
+    SAMPLE          -0.345      -0.298      -0.273      -0.145      -0.017       0.007       0.055
+    GROUPER         -0.116      -0.056      -0.026       0.134       0.294       0.324       0.384
+    GROUPSE         -0.403      -0.344      -0.314      -0.157       0.000       0.030       0.089
+
+ C21      ON
+    SAMPLE          -0.120      -0.082      -0.063       0.038       0.139       0.159       0.197
+    GROUPER          0.046       0.086       0.107       0.214       0.321       0.341       0.381
+    GROUPSE          0.013       0.053       0.074       0.182       0.291       0.311       0.352
+
+ TAU1     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4        -0.121      -0.107      -0.100      -0.063      -0.026      -0.019      -0.005
+    M_FEAR          -0.088      -0.072      -0.064      -0.021       0.021       0.029       0.045
+
+ IS_LEAD4 WITH
+    M_FEAR          -0.091      -0.077      -0.070      -0.032       0.005       0.012       0.026
+
+ FEAR3_T1 WITH
+    FEAR5_T1         0.102       0.123       0.134       0.190       0.246       0.257       0.278
+
+ Intercepts
+    LEAD1_T1         2.859       2.898       2.918       3.023       3.129       3.149       3.188
+    LEAD2_T1         2.909       2.951       2.972       3.082       3.192       3.213       3.255
+    LEAD3_T1         2.783       2.831       2.855       2.981       3.107       3.131       3.179
+    LEAD4_T1         3.566       3.595       3.609       3.685       3.761       3.776       3.804
+    LEAD5_T1         2.465       2.505       2.525       2.630       2.734       2.754       2.794
+    LEAD6_T1         2.684       2.721       2.740       2.839       2.937       2.956       2.993
+    LEAD1_T2         2.859       2.898       2.918       3.023       3.129       3.149       3.188
+    LEAD2_T2         2.909       2.951       2.972       3.082       3.192       3.213       3.255
+    LEAD3_T2         2.783       2.831       2.855       2.981       3.107       3.131       3.179
+    LEAD4_T2         3.566       3.595       3.609       3.685       3.761       3.776       3.804
+    LEAD5_T2         2.465       2.505       2.525       2.630       2.734       2.754       2.794
+    LEAD6_T2         2.684       2.721       2.740       2.839       2.937       2.956       2.993
+    FEAR1_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR2_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR3_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR4_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR5_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR6_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.220      -0.190      -0.174      -0.093      -0.012       0.004       0.034
+
+ Variances
+    M_FEAR           0.309       0.341       0.358       0.444       0.530       0.547       0.579
+    IS_LEAD5         0.387       0.414       0.427       0.499       0.570       0.583       0.610
+    IS_LEAD4         0.191       0.210       0.219       0.269       0.319       0.328       0.347
+
+ Residual Variances
+    LEAD1_T1         0.191       0.202       0.208       0.237       0.267       0.272       0.283
+    LEAD2_T1         0.298       0.313       0.321       0.363       0.405       0.413       0.429
+    LEAD3_T1         0.146       0.158       0.164       0.196       0.227       0.233       0.245
+    LEAD4_T1         0.208       0.227       0.237       0.290       0.342       0.352       0.372
+    LEAD5_T1         0.255       0.278       0.290       0.353       0.416       0.428       0.452
+    LEAD6_T1         0.324       0.345       0.355       0.410       0.465       0.475       0.496
+    LEAD1_T2         0.150       0.161       0.167       0.197       0.226       0.232       0.243
+    LEAD2_T2         0.202       0.217       0.225       0.265       0.305       0.313       0.328
+    LEAD3_T2         0.107       0.126       0.136       0.186       0.236       0.246       0.265
+    LEAD4_T2         0.151       0.174       0.186       0.247       0.309       0.320       0.343
+    LEAD5_T2         0.072       0.094       0.105       0.164       0.223       0.235       0.257
+    LEAD6_T2         0.263       0.283       0.293       0.347       0.401       0.411       0.431
+    FEAR1_T1         0.439       0.467       0.481       0.556       0.630       0.645       0.673
+    FEAR2_T1         0.425       0.458       0.475       0.564       0.652       0.669       0.702
+    FEAR3_T1         0.498       0.523       0.535       0.601       0.667       0.679       0.704
+    FEAR4_T1         0.463       0.490       0.504       0.577       0.650       0.664       0.691
+    FEAR5_T1         0.479       0.509       0.525       0.606       0.687       0.702       0.733
+    FEAR6_T1         0.344       0.368       0.380       0.444       0.508       0.520       0.544
+    TAU1             0.675       0.706       0.722       0.805       0.887       0.903       0.934
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.087       0.102       0.110       0.150       0.190       0.198       0.213
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD3_T1         0.879       0.885       0.888       0.905       0.922       0.925       0.931
+    LEAD2_T1         0.759       0.769       0.774       0.799       0.824       0.829       0.839
+    LEAD1_T1         0.808       0.816       0.821       0.843       0.866       0.870       0.879
+    LEAD4_T1         0.433       0.454       0.465       0.521       0.576       0.587       0.608
+    LEAD5_T1         0.521       0.538       0.547       0.593       0.638       0.647       0.664
+    LEAD6_T1         0.665       0.680       0.687       0.726       0.765       0.773       0.787
+
+ TAU2     BY
+    LEAD3_T2         0.856       0.866       0.871       0.898       0.925       0.930       0.940
+    LEAD2_T2         0.780       0.791       0.796       0.825       0.853       0.859       0.869
+    LEAD1_T2         0.810       0.819       0.824       0.850       0.876       0.881       0.891
+    LEAD4_T2         0.417       0.440       0.451       0.511       0.570       0.581       0.604
+    LEAD5_T2         0.541       0.559       0.568       0.615       0.662       0.671       0.689
+    LEAD6_T2         0.667       0.683       0.691       0.732       0.774       0.782       0.797
+
+ M_FEAR   BY
+    FEAR1_T1         0.584       0.604       0.614       0.666       0.719       0.729       0.748
+    FEAR2_T1         0.567       0.589       0.601       0.661       0.720       0.732       0.754
+    FEAR3_T1         0.554       0.572       0.582       0.632       0.681       0.691       0.709
+    FEAR4_T1         0.568       0.587       0.598       0.650       0.703       0.714       0.733
+    FEAR5_T1         0.537       0.559       0.570       0.628       0.686       0.697       0.718
+    FEAR6_T1         0.676       0.693       0.701       0.746       0.790       0.799       0.815
+
+ C21      BY
+    LEAD3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 BY
+    LEAD5_T1         0.548       0.563       0.571       0.612       0.653       0.661       0.677
+    LEAD5_T2         0.607       0.624       0.633       0.678       0.723       0.732       0.749
+
+ IS_LEAD4 BY
+    LEAD4_T1         0.507       0.526       0.536       0.586       0.637       0.647       0.666
+    LEAD4_T2         0.531       0.550       0.561       0.614       0.667       0.677       0.697
+
+ TAU2     ON
+    TAU1             0.988       1.007       1.017       1.067       1.118       1.128       1.147
+    C21              0.379       0.405       0.418       0.486       0.554       0.567       0.593
+
+ TAU1     ON
+    M_FEAR          -0.383      -0.354      -0.339      -0.260      -0.182      -0.166      -0.137
+
+ C21      ON
+    TAU1            -0.542      -0.504      -0.485      -0.386      -0.286      -0.267      -0.230
+    M_FEAR          -0.299      -0.250      -0.225      -0.095       0.036       0.061       0.110
+
+ TAU1     ON
+    SAMPLE          -0.366      -0.315      -0.289      -0.154      -0.019       0.007       0.058
+    GROUPER         -0.124      -0.060      -0.028       0.142       0.312       0.345       0.409
+    GROUPSE         -0.427      -0.365      -0.333      -0.167       0.000       0.032       0.094
+
+ C21      ON
+    SAMPLE          -0.281      -0.193      -0.147       0.090       0.326       0.372       0.460
+    GROUPER          0.118       0.209       0.256       0.498       0.741       0.788       0.879
+    GROUPSE          0.032       0.126       0.174       0.426       0.677       0.725       0.819
+
+ TAU1     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_LEAD5       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_LEAD4       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4        -0.329      -0.292      -0.273      -0.172      -0.072      -0.053      -0.015
+    M_FEAR          -0.186      -0.153      -0.135      -0.045       0.045       0.062       0.096
+
+ IS_LEAD4 WITH
+    M_FEAR          -0.260      -0.220      -0.200      -0.094       0.013       0.033       0.073
+
+ FEAR3_T1 WITH
+    FEAR5_T1         0.193       0.222       0.237       0.315       0.393       0.407       0.437
+
+ Intercepts
+    LEAD1_T1         3.059       3.125       3.158       3.334       3.510       3.543       3.609
+    LEAD2_T1         2.831       2.889       2.919       3.075       3.231       3.261       3.319
+    LEAD3_T1         2.618       2.677       2.708       2.867       3.027       3.058       3.117
+    LEAD4_T1         3.820       3.903       3.945       4.167       4.389       4.431       4.514
+    LEAD5_T1         2.107       2.148       2.169       2.280       2.390       2.411       2.453
+    LEAD6_T1         2.814       2.870       2.898       3.048       3.198       3.226       3.282
+    LEAD1_T2         3.247       3.329       3.370       3.588       3.806       3.847       3.929
+    LEAD2_T2         3.066       3.143       3.182       3.387       3.592       3.632       3.708
+    LEAD3_T2         2.731       2.804       2.842       3.038       3.234       3.271       3.345
+    LEAD4_T2         3.938       4.039       4.091       4.362       4.633       4.685       4.786
+    LEAD5_T2         2.283       2.341       2.370       2.525       2.680       2.710       2.768
+    LEAD6_T2         2.978       3.050       3.087       3.281       3.474       3.511       3.583
+    FEAR1_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR2_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR3_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR4_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR5_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    FEAR6_T1        -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.507      -0.438      -0.402      -0.217      -0.031       0.004       0.074
+
+ Variances
+    M_FEAR           1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_LEAD5         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_LEAD4         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    LEAD1_T1         0.229       0.243       0.250       0.289       0.327       0.334       0.348
+    LEAD2_T1         0.298       0.313       0.321       0.362       0.402       0.410       0.425
+    LEAD3_T1         0.133       0.145       0.150       0.181       0.212       0.217       0.229
+    LEAD4_T1         0.273       0.297       0.308       0.370       0.432       0.444       0.468
+    LEAD5_T1         0.192       0.210       0.219       0.266       0.312       0.321       0.339
+    LEAD6_T1         0.384       0.405       0.416       0.473       0.529       0.540       0.561
+    LEAD1_T2         0.207       0.224       0.232       0.277       0.321       0.330       0.346
+    LEAD2_T2         0.246       0.264       0.273       0.320       0.367       0.376       0.394
+    LEAD3_T2         0.118       0.136       0.145       0.193       0.241       0.251       0.269
+    LEAD4_T2         0.233       0.260       0.274       0.347       0.419       0.433       0.460
+    LEAD5_T2         0.073       0.092       0.101       0.152       0.202       0.212       0.230
+    LEAD6_T2         0.368       0.391       0.403       0.464       0.525       0.536       0.559
+    FEAR1_T1         0.447       0.473       0.486       0.556       0.626       0.639       0.665
+    FEAR2_T1         0.440       0.469       0.485       0.564       0.643       0.658       0.687
+    FEAR3_T1         0.503       0.526       0.538       0.601       0.664       0.676       0.699
+    FEAR4_T1         0.469       0.495       0.508       0.577       0.646       0.659       0.685
+    FEAR5_T1         0.492       0.519       0.533       0.606       0.679       0.693       0.720
+    FEAR6_T1         0.340       0.365       0.378       0.444       0.511       0.523       0.548
+    TAU1             0.839       0.856       0.864       0.909       0.954       0.962       0.979
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.693       0.723       0.738       0.818       0.897       0.912       0.942
+
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\socialengagement\main\lc_se_lead_
+
+     Beginning Time:  11:45:32
+        Ending Time:  11:45:33
+       Elapsed Time:  00:00:01
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen
