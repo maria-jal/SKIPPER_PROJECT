@@ -1,0 +1,1172 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+10/29/2026   3:10 PM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Expressive skill - PW
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+  DEFINE: standardize PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+            TYPE = GENERAL RANDOM;
+            ALGORITHM = INTEGRATION;
+
+  MODEL:
+  TAU1 by expr3_t1
+          expr2_t1 (a)
+          expr1_t1 (b)
+          expr4_t1 (c)
+          expr5_t1 (d)
+          expr6_t1 (e);
+  TAU2 by expr3_t2
+          expr2_t2 (a)
+          expr1_t2 (b)
+          expr4_t2 (c)
+          expr5_t2 (d)
+          expr6_t2 (e);
+
+  M_PW by PW1_t1
+           PW2_t1
+           PW3_t1
+           PW4_t1
+           PW5_t1
+           PW6_t1;
+
+
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by expr3_t1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! define interaction
+  intER | M_PW XWITH groupER;
+  intSE | M_PW XWITH groupSE;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_PW;
+  C21 on TAU1 (gamma12);
+  C21 on sample
+         groupER (b1)
+         groupSE (b2)
+         M_PW (b3)
+         intER (b4)
+         intSE (b5);
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+
+  ! intercepts are set equal across time for the same variable
+  [expr3_t1 expr3_t2] (k);
+  [expr2_t1 expr2_t2] (f);
+  [expr1_t1 expr1_t2] (g);
+  [expr4_t1 expr4_t2] (h);
+  [expr5_t1 expr5_t2] (i);
+  [expr6_t1 expr6_t2] (j);
+
+  ! measurement error variances
+  expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1;
+  expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2;
+
+
+  ! indicator-specific (IS) factors
+  IS_EXPR45 by expr4_t1@1 expr4_t2@1 expr5_t1@1 expr5_t2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_EXPR45@0;
+
+  ! covariances
+  PW3_t1 with PW5_t1;
+
+  MODEL CONSTRAINT:
+          PLOT(lineCG lineER lineSE);
+          LOOP(VAL,-2,2,0.1);
+          lineCG = gamma02 + b3*VAL;
+          lineER = gamma02 + b1 + (b3+b4)*VAL;
+          lineSE = gamma02 + b2 + (b3+b5)*VAL;
+
+  PLOT:
+          TYPE = plot2;
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING in PLOT command
+  Note that only the first 8 characters of variable names are used in plots.
+  If variable names are not unique within the first 8 characters, problems
+  may occur.
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   3 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Expressive skill - PW
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   18
+Number of independent variables                                  3
+Number of continuous latent variables                            7
+
+Observed dependent variables
+
+  Continuous
+   EXPR1_T1    EXPR2_T1    EXPR3_T1    EXPR4_T1    EXPR5_T1    EXPR6_T1
+   EXPR1_T2    EXPR2_T2    EXPR3_T2    EXPR4_T2    EXPR5_T2    EXPR6_T2
+   PW1_T1      PW2_T1      PW3_T1      PW4_T1      PW5_T1      PW6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_PW        C21         IS_EXPR4    INTER
+   INTSE
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-02
+    Relative loglikelihood change                        0.100D-05
+    Derivative                                           0.100D-02
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Integration Specifications
+  Type                                                    STANDARD
+  Number of integration points                                  15
+  Dimensions of numerical integration                            1
+  Adaptive quadrature                                           ON
+Cholesky                                                       OFF
+
+Input data file(s)
+  data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns            12
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              EXPR1_T1      EXPR2_T1      EXPR3_T1      EXPR4_T1      EXPR5_T1
+              ________      ________      ________      ________      ________
+ EXPR1_T1       0.978
+ EXPR2_T1       0.978         0.978
+ EXPR3_T1       0.978         0.978         0.978
+ EXPR4_T1       0.978         0.978         0.978         0.978
+ EXPR5_T1       0.978         0.978         0.978         0.978         0.978
+ EXPR6_T1       0.978         0.978         0.978         0.978         0.978
+ EXPR1_T2       0.543         0.543         0.543         0.543         0.543
+ EXPR2_T2       0.537         0.537         0.537         0.537         0.537
+ EXPR3_T2       0.534         0.534         0.534         0.534         0.534
+ EXPR4_T2       0.532         0.532         0.532         0.532         0.532
+ EXPR5_T2       0.529         0.529         0.529         0.529         0.529
+ EXPR6_T2       0.528         0.528         0.528         0.528         0.528
+ PW1_T1         0.969         0.969         0.969         0.969         0.969
+ PW2_T1         0.969         0.969         0.969         0.969         0.969
+ PW3_T1         0.969         0.969         0.969         0.969         0.969
+ PW4_T1         0.969         0.969         0.969         0.969         0.969
+ PW5_T1         0.969         0.969         0.969         0.969         0.969
+ PW6_T1         0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              EXPR6_T1      EXPR1_T2      EXPR2_T2      EXPR3_T2      EXPR4_T2
+              ________      ________      ________      ________      ________
+ EXPR6_T1       0.978
+ EXPR1_T2       0.543         0.563
+ EXPR2_T2       0.537         0.557         0.557
+ EXPR3_T2       0.534         0.554         0.554         0.554
+ EXPR4_T2       0.532         0.553         0.553         0.553         0.553
+ EXPR5_T2       0.529         0.550         0.550         0.550         0.550
+ EXPR6_T2       0.528         0.549         0.549         0.549         0.549
+ PW1_T1         0.969         0.541         0.535         0.532         0.531
+ PW2_T1         0.969         0.541         0.535         0.532         0.531
+ PW3_T1         0.969         0.541         0.535         0.532         0.531
+ PW4_T1         0.969         0.541         0.535         0.532         0.531
+ PW5_T1         0.969         0.541         0.535         0.532         0.531
+ PW6_T1         0.969         0.541         0.535         0.532         0.531
+ GROUPER        0.978         0.563         0.557         0.554         0.553
+ GROUPSE        0.978         0.563         0.557         0.554         0.553
+ SAMPLE         0.978         0.563         0.557         0.554         0.553
+
+
+           Covariance Coverage
+              EXPR5_T2      EXPR6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+ EXPR5_T2       0.550
+ EXPR6_T2       0.549         0.549
+ PW1_T1         0.528         0.526         0.972
+ PW2_T1         0.528         0.526         0.972         0.972
+ PW3_T1         0.528         0.526         0.972         0.972         0.972
+ PW4_T1         0.528         0.526         0.972         0.972         0.972
+ PW5_T1         0.528         0.526         0.972         0.972         0.972
+ PW6_T1         0.528         0.526         0.972         0.972         0.972
+ GROUPER        0.550         0.549         0.972         0.972         0.972
+ GROUPSE        0.550         0.549         0.972         0.972         0.972
+ SAMPLE         0.550         0.549         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ PW4_T1         0.972
+ PW5_T1         0.972         0.972
+ PW6_T1         0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         1.000
+ GROUPSE        0.972         0.972         0.972         1.000         1.000
+ SAMPLE         0.972         0.972         0.972         1.000         1.000
+
+
+           Covariance Coverage
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              EXPR1_T1      EXPR2_T1      EXPR3_T1      EXPR4_T1      EXPR5_T1
+              ________      ________      ________      ________      ________
+                3.352         3.389         3.345         3.165         3.116
+
+
+           Means
+              EXPR6_T1      EXPR1_T2      EXPR2_T2      EXPR3_T2      EXPR4_T2
+              ________      ________      ________      ________      ________
+                3.276         3.448         3.455         3.453         3.307
+
+
+           Means
+              EXPR5_T2      EXPR6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+                3.227         3.333         0.000         0.002         0.003
+
+
+           Means
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+                0.002        -0.002         0.001         0.340         0.400
+
+
+           Means
+              SAMPLE
+              ________
+               -0.185
+
+
+           Covariances
+              EXPR1_T1      EXPR2_T1      EXPR3_T1      EXPR4_T1      EXPR5_T1
+              ________      ________      ________      ________      ________
+ EXPR1_T1       0.984
+ EXPR2_T1       0.583         0.832
+ EXPR3_T1       0.755         0.639         1.008
+ EXPR4_T1       0.685         0.501         0.712         1.006
+ EXPR5_T1       0.570         0.398         0.619         0.704         1.022
+ EXPR6_T1       0.678         0.581         0.690         0.666         0.566
+ EXPR1_T2       0.641         0.491         0.611         0.592         0.540
+ EXPR2_T2       0.450         0.527         0.507         0.368         0.339
+ EXPR3_T2       0.569         0.479         0.627         0.533         0.477
+ EXPR4_T2       0.529         0.426         0.582         0.599         0.576
+ EXPR5_T2       0.482         0.356         0.528         0.587         0.691
+ EXPR6_T2       0.549         0.489         0.581         0.513         0.484
+ PW1_T1         0.035         0.158         0.070         0.098         0.101
+ PW2_T1         0.069         0.169         0.141         0.090         0.106
+ PW3_T1         0.124         0.229         0.143         0.198         0.175
+ PW4_T1         0.067         0.204         0.102         0.140         0.118
+ PW5_T1        -0.006         0.141         0.053         0.048         0.042
+ PW6_T1         0.091         0.197         0.155         0.165         0.163
+ GROUPER        0.033         0.033         0.035         0.046         0.063
+ GROUPSE       -0.022        -0.034        -0.020        -0.041        -0.045
+ SAMPLE        -0.092        -0.048        -0.091        -0.086        -0.095
+
+
+           Covariances
+              EXPR6_T1      EXPR1_T2      EXPR2_T2      EXPR3_T2      EXPR4_T2
+              ________      ________      ________      ________      ________
+ EXPR6_T1       0.910
+ EXPR1_T2       0.537         0.925
+ EXPR2_T2       0.444         0.518         0.768
+ EXPR3_T2       0.531         0.656         0.572         0.820
+ EXPR4_T2       0.487         0.671         0.485         0.647         0.895
+ EXPR5_T2       0.442         0.563         0.415         0.564         0.716
+ EXPR6_T2       0.525         0.627         0.514         0.628         0.634
+ PW1_T1         0.109         0.057         0.041         0.054         0.074
+ PW2_T1         0.125         0.084         0.063         0.091         0.097
+ PW3_T1         0.211         0.155         0.133         0.154         0.132
+ PW4_T1         0.163         0.122         0.082         0.146         0.127
+ PW5_T1         0.061         0.027         0.037         0.046         0.046
+ PW6_T1         0.159         0.071         0.093         0.118         0.105
+ GROUPER        0.044         0.041         0.038         0.047         0.056
+ GROUPSE       -0.029        -0.019        -0.017        -0.029        -0.030
+ SAMPLE        -0.066        -0.064        -0.051        -0.068        -0.072
+
+
+           Covariances
+              EXPR5_T2      EXPR6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+ EXPR5_T2       0.982
+ EXPR6_T2       0.560         0.885
+ PW1_T1         0.096         0.025         1.001
+ PW2_T1         0.095         0.121         0.607         1.000
+ PW3_T1         0.168         0.159         0.524         0.488         1.002
+ PW4_T1         0.125         0.139         0.648         0.549         0.627
+ PW5_T1         0.070         0.035         0.716         0.596         0.439
+ PW6_T1         0.130         0.122         0.463         0.395         0.540
+ GROUPER        0.033         0.047         0.030         0.034         0.064
+ GROUPSE       -0.001        -0.031        -0.039        -0.015        -0.060
+ SAMPLE        -0.102        -0.059         0.011        -0.003         0.003
+
+
+           Covariances
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ PW4_T1         1.002
+ PW5_T1         0.636         1.001
+ PW6_T1         0.578         0.456         1.001
+ GROUPER        0.053         0.020         0.044         0.224
+ GROUPSE       -0.037        -0.010        -0.054        -0.136         0.240
+ SAMPLE         0.006         0.046         0.005        -0.008         0.004
+
+
+           Covariances
+              SAMPLE
+              ________
+ SAMPLE         0.216
+
+
+           Correlations
+              EXPR1_T1      EXPR2_T1      EXPR3_T1      EXPR4_T1      EXPR5_T1
+              ________      ________      ________      ________      ________
+ EXPR1_T1       1.000
+ EXPR2_T1       0.644         1.000
+ EXPR3_T1       0.758         0.698         1.000
+ EXPR4_T1       0.688         0.547         0.707         1.000
+ EXPR5_T1       0.569         0.431         0.610         0.694         1.000
+ EXPR6_T1       0.717         0.668         0.720         0.696         0.587
+ EXPR1_T2       0.672         0.560         0.633         0.613         0.555
+ EXPR2_T2       0.517         0.659         0.577         0.419         0.382
+ EXPR3_T2       0.633         0.580         0.690         0.587         0.521
+ EXPR4_T2       0.564         0.494         0.613         0.632         0.602
+ EXPR5_T2       0.490         0.394         0.531         0.590         0.689
+ EXPR6_T2       0.589         0.570         0.616         0.543         0.509
+ PW1_T1         0.036         0.173         0.070         0.098         0.099
+ PW2_T1         0.070         0.185         0.140         0.090         0.105
+ PW3_T1         0.125         0.251         0.142         0.198         0.173
+ PW4_T1         0.067         0.223         0.102         0.140         0.117
+ PW5_T1        -0.006         0.154         0.053         0.048         0.042
+ PW6_T1         0.092         0.216         0.155         0.164         0.162
+ GROUPER        0.070         0.077         0.074         0.097         0.132
+ GROUPSE       -0.046        -0.077        -0.041        -0.084        -0.090
+ SAMPLE        -0.199        -0.112        -0.195        -0.184        -0.203
+
+
+           Correlations
+              EXPR6_T1      EXPR1_T2      EXPR2_T2      EXPR3_T2      EXPR4_T2
+              ________      ________      ________      ________      ________
+ EXPR6_T1       1.000
+ EXPR1_T2       0.585         1.000
+ EXPR2_T2       0.531         0.614         1.000
+ EXPR3_T2       0.615         0.753         0.721         1.000
+ EXPR4_T2       0.540         0.738         0.585         0.755         1.000
+ EXPR5_T2       0.467         0.591         0.478         0.628         0.764
+ EXPR6_T2       0.585         0.693         0.623         0.737         0.713
+ PW1_T1         0.114         0.059         0.047         0.060         0.078
+ PW2_T1         0.131         0.087         0.072         0.100         0.103
+ PW3_T1         0.221         0.161         0.152         0.170         0.139
+ PW4_T1         0.171         0.127         0.093         0.161         0.134
+ PW5_T1         0.064         0.028         0.042         0.051         0.049
+ PW6_T1         0.167         0.074         0.106         0.130         0.111
+ GROUPER        0.098         0.090         0.091         0.110         0.125
+ GROUPSE       -0.061        -0.040        -0.040        -0.065        -0.066
+ SAMPLE        -0.150        -0.144        -0.125        -0.162        -0.164
+
+
+           Correlations
+              EXPR5_T2      EXPR6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+ EXPR5_T2       1.000
+ EXPR6_T2       0.601         1.000
+ PW1_T1         0.097         0.026         1.000
+ PW2_T1         0.096         0.129         0.606         1.000
+ PW3_T1         0.169         0.169         0.523         0.487         1.000
+ PW4_T1         0.126         0.148         0.647         0.548         0.626
+ PW5_T1         0.071         0.037         0.715         0.596         0.438
+ PW6_T1         0.131         0.130         0.463         0.395         0.539
+ GROUPER        0.070         0.106         0.064         0.071         0.134
+ GROUPSE       -0.003        -0.068        -0.080        -0.030        -0.123
+ SAMPLE        -0.222        -0.136         0.024        -0.006         0.006
+
+
+           Correlations
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ PW4_T1         1.000
+ PW5_T1         0.636         1.000
+ PW6_T1         0.577         0.456         1.000
+ GROUPER        0.113         0.042         0.094         1.000
+ GROUPSE       -0.075        -0.020        -0.109        -0.586         1.000
+ SAMPLE         0.012         0.099         0.011        -0.038         0.016
+
+
+           Correlations
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -11854.862
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     EXPR1_T1              3.344      -0.166       1.000    2.11%       2.000      3.000      3.000
+             665.000       0.984      -0.708       5.000   11.28%       4.000      4.000
+     EXPR2_T1              3.385      -0.145       1.000    1.50%       3.000      3.000      3.000
+             665.000       0.832      -0.408       5.000   10.23%       4.000      4.000
+     EXPR3_T1              3.338      -0.225       1.000    3.01%       2.000      3.000      3.000
+             665.000       1.009      -0.602       5.000   11.28%       4.000      4.000
+     EXPR4_T1              3.158      -0.096       1.000    3.91%       2.000      3.000      3.000
+             665.000       1.005      -0.694       5.000    7.67%       4.000      4.000
+     EXPR5_T1              3.110       0.007       1.000    4.06%       2.000      3.000      3.000
+             665.000       1.021      -0.698       5.000    7.97%       3.000      4.000
+     EXPR6_T1              3.271      -0.219       1.000    3.16%       2.000      3.000      3.000
+             665.000       0.910      -0.420       5.000    8.12%       4.000      4.000
+     EXPR1_T2              3.454      -0.251       1.000    1.04%       3.000      3.000      4.000
+             383.000       0.922      -0.710       5.000   12.27%       4.000      4.000
+     EXPR2_T2              3.456      -0.056       1.000    0.26%       3.000      3.000      3.000
+             379.000       0.765      -0.603       5.000   11.08%       4.000      4.000
+     EXPR3_T2              3.456      -0.212       1.000    0.80%       3.000      3.000      4.000
+             377.000       0.821      -0.554       5.000   10.88%       4.000      4.000
+     EXPR4_T2              3.311      -0.180       1.000    1.86%       2.000      3.000      3.000
+             376.000       0.890      -0.610       5.000    8.51%       4.000      4.000
+     EXPR5_T2              3.209       0.006       1.000    2.67%       2.000      3.000      3.000
+             374.000       0.951      -0.586       5.000    9.36%       3.000      4.000
+     EXPR6_T2              3.338      -0.261       1.000    2.68%       3.000      3.000      3.000
+             373.000       0.894      -0.376       5.000    9.12%       4.000      4.000
+     PW1_T1                0.000       0.623      -1.095   32.07%      -1.095     -0.295     -0.295
+             661.000       1.000      -0.366       2.903    1.36%       0.504      0.504
+     PW2_T1                0.000       0.120      -1.675   10.59%      -0.897     -0.119     -0.119
+             661.000       1.000      -0.711       2.216    2.87%      -0.119      0.659
+     PW3_T1                0.000      -0.273      -2.048    6.51%      -1.265     -0.481      0.302
+             661.000       1.000      -0.561       1.869    5.14%       0.302      1.086
+     PW4_T1                0.000      -0.002      -1.746   10.59%      -0.992     -0.239     -0.239
+             661.000       1.000      -0.659       2.020    4.84%       0.514      0.514
+     PW5_T1                0.000       0.902      -0.918   40.85%      -0.918     -0.918     -0.175
+             661.000       1.000      -0.133       2.797    1.82%      -0.175      0.568
+     PW6_T1                0.000      -0.006      -1.851    7.56%      -1.085     -0.319     -0.319
+             661.000       1.000      -0.685       1.979    5.30%       0.447      1.213
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       58
+
+Loglikelihood
+
+          H0 Value                      -10865.817
+          H0 Scaling Correction Factor      1.2398
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   21847.634
+          Bayesian (BIC)                 22109.916
+          Sample-Size Adjusted BIC       21925.759
+            (n* = (n + 2) / 24)
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    EXPR3_T1           1.000      0.000    999.000    999.000
+    EXPR2_T1           0.798      0.026     30.133      0.000
+    EXPR1_T1           0.968      0.023     41.379      0.000
+    EXPR4_T1           0.934      0.027     34.044      0.000
+    EXPR5_T1           0.803      0.035     22.932      0.000
+    EXPR6_T1           0.923      0.025     36.405      0.000
+
+ TAU2     BY
+    EXPR3_T2           1.000      0.000    999.000    999.000
+    EXPR2_T2           0.798      0.026     30.133      0.000
+    EXPR1_T2           0.968      0.023     41.379      0.000
+    EXPR4_T2           0.934      0.027     34.044      0.000
+    EXPR5_T2           0.803      0.035     22.932      0.000
+    EXPR6_T2           0.923      0.025     36.405      0.000
+
+ M_PW     BY
+    PW1_T1             1.000      0.000    999.000    999.000
+    PW2_T1             0.872      0.039     22.123      0.000
+    PW3_T1             0.904      0.052     17.248      0.000
+    PW4_T1             1.008      0.045     22.380      0.000
+    PW5_T1             1.021      0.034     30.296      0.000
+    PW6_T1             0.780      0.061     12.875      0.000
+
+ C21      BY
+    EXPR3_T1           0.000      0.000    999.000    999.000
+
+ IS_EXPR4 BY
+    EXPR4_T1           1.000      0.000    999.000    999.000
+    EXPR4_T2           1.000      0.000    999.000    999.000
+    EXPR5_T1           1.000      0.000    999.000    999.000
+    EXPR5_T2           1.000      0.000    999.000    999.000
+
+ TAU2       ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1       ON
+    M_PW               0.188      0.046      4.050      0.000
+
+ C21        ON
+    TAU1              -0.211      0.040     -5.265      0.000
+    M_PW               0.033      0.061      0.539      0.590
+    INTER             -0.109      0.092     -1.182      0.237
+    INTSE             -0.006      0.095     -0.066      0.947
+
+ TAU1       ON
+    SAMPLE            -0.399      0.074     -5.406      0.000
+    GROUPER            0.124      0.089      1.405      0.160
+    GROUPSE           -0.028      0.087     -0.315      0.752
+
+ C21        ON
+    SAMPLE            -0.015      0.062     -0.235      0.814
+    GROUPER            0.103      0.070      1.476      0.140
+    GROUPSE            0.043      0.071      0.614      0.539
+
+ TAU1     WITH
+    IS_EXPR45          0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_EXPR45          0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_EXPR45          0.000      0.000    999.000    999.000
+
+ IS_EXPR4 WITH
+    M_PW               0.008      0.020      0.396      0.692
+
+ PW3_T1   WITH
+    PW5_T1            -0.160      0.022     -7.385      0.000
+
+ Intercepts
+    EXPR1_T1           3.246      0.069     46.936      0.000
+    EXPR2_T1           3.298      0.059     55.473      0.000
+    EXPR3_T1           3.241      0.070     46.321      0.000
+    EXPR4_T1           3.082      0.067     46.233      0.000
+    EXPR5_T1           3.031      0.062     49.042      0.000
+    EXPR6_T1           3.168      0.066     47.840      0.000
+    EXPR1_T2           3.246      0.069     46.936      0.000
+    EXPR2_T2           3.298      0.059     55.473      0.000
+    EXPR3_T2           3.241      0.070     46.321      0.000
+    EXPR4_T2           3.082      0.067     46.233      0.000
+    EXPR5_T2           3.031      0.062     49.042      0.000
+    EXPR6_T2           3.168      0.066     47.840      0.000
+    PW1_T1             0.001      0.039      0.023      0.982
+    PW2_T1             0.001      0.039      0.020      0.984
+    PW3_T1             0.001      0.039      0.021      0.983
+    PW4_T1             0.001      0.039      0.023      0.981
+    PW5_T1             0.001      0.039      0.024      0.981
+    PW6_T1             0.001      0.039      0.018      0.986
+    TAU1               0.000      0.000    999.000    999.000
+    C21                0.073      0.056      1.296      0.195
+
+ Variances
+    M_PW               0.648      0.054     12.082      0.000
+    IS_EXPR45          0.152      0.022      6.948      0.000
+
+ Residual Variances
+    EXPR1_T1           0.265      0.021     12.414      0.000
+    EXPR2_T1           0.344      0.027     12.728      0.000
+    EXPR3_T1           0.223      0.027      8.174      0.000
+    EXPR4_T1           0.235      0.025      9.265      0.000
+    EXPR5_T1           0.382      0.032     11.781      0.000
+    EXPR6_T1           0.265      0.025     10.799      0.000
+    EXPR1_T2           0.269      0.030      8.955      0.000
+    EXPR2_T2           0.322      0.036      8.998      0.000
+    EXPR3_T2           0.146      0.016      9.140      0.000
+    EXPR4_T2           0.147      0.018      7.995      0.000
+    EXPR5_T2           0.291      0.032      9.155      0.000
+    EXPR6_T2           0.281      0.045      6.203      0.000
+    PW1_T1             0.349      0.028     12.535      0.000
+    PW2_T1             0.507      0.033     15.302      0.000
+    PW3_T1             0.470      0.036     13.184      0.000
+    PW4_T1             0.342      0.030     11.236      0.000
+    PW5_T1             0.325      0.031     10.477      0.000
+    PW6_T1             0.605      0.050     12.003      0.000
+    TAU1               0.702      0.042     16.595      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.212      0.027      7.893      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.126E-04
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    EXPR3_T1           0.880      0.015     57.860      0.000
+    EXPR2_T1           0.765      0.020     37.509      0.000
+    EXPR1_T1           0.854      0.013     65.563      0.000
+    EXPR4_T1           0.795      0.020     40.232      0.000
+    EXPR5_T1           0.692      0.024     28.483      0.000
+    EXPR6_T1           0.843      0.016     53.745      0.000
+
+ TAU2     BY
+    EXPR3_T2           0.909      0.011     82.173      0.000
+    EXPR2_T2           0.761      0.026     29.695      0.000
+    EXPR1_T2           0.841      0.018     46.389      0.000
+    EXPR4_T2           0.818      0.020     41.706      0.000
+    EXPR5_T2           0.709      0.027     26.406      0.000
+    EXPR6_T2           0.824      0.026     31.727      0.000
+
+ M_PW     BY
+    PW1_T1             0.806      0.019     42.008      0.000
+    PW2_T1             0.702      0.022     32.008      0.000
+    PW3_T1             0.728      0.025     29.440      0.000
+    PW4_T1             0.811      0.019     43.316      0.000
+    PW5_T1             0.822      0.019     42.919      0.000
+    PW6_T1             0.628      0.036     17.438      0.000
+
+ C21      BY
+    EXPR3_T1           0.000      0.000    999.000    999.000
+
+ IS_EXPR4 BY
+    EXPR4_T1           0.379      0.027     14.267      0.000
+    EXPR4_T2           0.409      0.028     14.429      0.000
+    EXPR5_T1           0.384      0.028     13.717      0.000
+    EXPR5_T2           0.412      0.030     13.947      0.000
+
+ TAU2       ON
+    TAU1               1.048      0.034     30.730      0.000
+    C21                0.598      0.048     12.553      0.000
+
+ TAU1       ON
+    M_PW               0.173      0.041      4.174      0.000
+
+ C21        ON
+    TAU1              -0.371      0.057     -6.447      0.000
+    M_PW               0.053      0.098      0.544      0.586
+    INTER             -0.175      0.146     -1.199      0.231
+    INTSE             -0.010      0.153     -0.066      0.947
+
+ TAU1       ON
+    SAMPLE            -0.457      0.082     -5.579      0.000
+    GROUPER            0.142      0.101      1.405      0.160
+    GROUPSE           -0.032      0.100     -0.315      0.752
+
+ C21        ON
+    SAMPLE            -0.029      0.125     -0.234      0.815
+    GROUPER            0.206      0.138      1.495      0.135
+    GROUPSE            0.087      0.142      0.615      0.539
+
+ TAU1     WITH
+    IS_EXPR45          0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_EXPR45        999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_EXPR45          0.000      0.000    999.000    999.000
+
+ IS_EXPR4 WITH
+    M_PW               0.025      0.064      0.397      0.691
+
+ PW3_T1   WITH
+    PW5_T1            -0.409      0.053     -7.671      0.000
+
+ Intercepts
+    EXPR1_T1           3.276      0.105     31.261      0.000
+    EXPR2_T1           3.620      0.116     31.175      0.000
+    EXPR3_T1           3.261      0.110     29.603      0.000
+    EXPR4_T1           2.999      0.096     31.201      0.000
+    EXPR5_T1           2.987      0.094     31.850      0.000
+    EXPR6_T1           3.310      0.111     29.813      0.000
+    EXPR1_T2           3.382      0.120     28.258      0.000
+    EXPR2_T2           3.771      0.131     28.769      0.000
+    EXPR3_T2           3.532      0.130     27.104      0.000
+    EXPR4_T2           3.234      0.114     28.407      0.000
+    EXPR5_T2           3.207      0.110     29.099      0.000
+    EXPR6_T2           3.389      0.131     25.822      0.000
+    PW1_T1             0.001      0.039      0.023      0.982
+    PW2_T1             0.001      0.039      0.020      0.984
+    PW3_T1             0.001      0.039      0.021      0.983
+    PW4_T1             0.001      0.039      0.023      0.981
+    PW5_T1             0.001      0.039      0.024      0.981
+    PW6_T1             0.001      0.039      0.018      0.986
+    TAU1               0.000      0.000    999.000    999.000
+    C21                0.146      0.112      1.302      0.193
+
+ Variances
+    M_PW               1.000      0.000    999.000    999.000
+    IS_EXPR45          1.000      0.000    999.000    999.000
+
+ Residual Variances
+    EXPR1_T1           0.270      0.022     12.139      0.000
+    EXPR2_T1           0.414      0.031     13.263      0.000
+    EXPR3_T1           0.226      0.027      8.448      0.000
+    EXPR4_T1           0.222      0.023      9.675      0.000
+    EXPR5_T1           0.372      0.030     12.418      0.000
+    EXPR6_T1           0.289      0.026     10.943      0.000
+    EXPR1_T2           0.292      0.031      9.572      0.000
+    EXPR2_T2           0.421      0.039     10.810      0.000
+    EXPR3_T2           0.174      0.020      8.629      0.000
+    EXPR4_T2           0.162      0.020      8.126      0.000
+    EXPR5_T2           0.326      0.034      9.597      0.000
+    EXPR6_T2           0.322      0.043      7.520      0.000
+    PW1_T1             0.350      0.031     11.329      0.000
+    PW2_T1             0.507      0.031     16.459      0.000
+    PW3_T1             0.470      0.036     13.079      0.000
+    PW4_T1             0.342      0.030     11.261      0.000
+    PW5_T1             0.325      0.031     10.336      0.000
+    PW6_T1             0.605      0.045     13.370      0.000
+    TAU1               0.918      0.021     42.998      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.854      0.042     20.146      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    EXPR1_T1           0.730      0.022     32.781      0.000
+    EXPR2_T1           0.586      0.031     18.754      0.000
+    EXPR3_T1           0.774      0.027     28.930      0.000
+    EXPR4_T1           0.778      0.023     33.900      0.000
+    EXPR5_T1           0.628      0.030     20.998      0.000
+    EXPR6_T1           0.711      0.026     26.873      0.000
+    EXPR1_T2           0.708      0.031     23.195      0.000
+    EXPR2_T2           0.579      0.039     14.848      0.000
+    EXPR3_T2           0.826      0.020     41.087      0.000
+    EXPR4_T2           0.838      0.020     42.066      0.000
+    EXPR5_T2           0.674      0.034     19.843      0.000
+    EXPR6_T2           0.678      0.043     15.863      0.000
+    PW1_T1             0.650      0.031     21.004      0.000
+    PW2_T1             0.493      0.031     16.004      0.000
+    PW3_T1             0.530      0.036     14.720      0.000
+    PW4_T1             0.658      0.030     21.658      0.000
+    PW5_T1             0.675      0.031     21.459      0.000
+    PW6_T1             0.395      0.045      8.719      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.082      0.021      3.845      0.000
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.146      0.042      3.431      0.001
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    EXPR3_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    EXPR2_T1         0.729       0.746       0.754       0.798       0.841       0.849       0.866
+    EXPR1_T1         0.908       0.922       0.930       0.968       1.007       1.014       1.028
+    EXPR4_T1         0.864       0.881       0.889       0.934       0.980       0.988       1.005
+    EXPR5_T1         0.713       0.734       0.745       0.803       0.860       0.872       0.893
+    EXPR6_T1         0.858       0.873       0.881       0.923       0.965       0.973       0.988
+
+ TAU2     BY
+    EXPR3_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    EXPR2_T2         0.729       0.746       0.754       0.798       0.841       0.849       0.866
+    EXPR1_T2         0.908       0.922       0.930       0.968       1.007       1.014       1.028
+    EXPR4_T2         0.864       0.881       0.889       0.934       0.980       0.988       1.005
+    EXPR5_T2         0.713       0.734       0.745       0.803       0.860       0.872       0.893
+    EXPR6_T2         0.858       0.873       0.881       0.923       0.965       0.973       0.988
+
+ M_PW     BY
+    PW1_T1           1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    PW2_T1           0.771       0.795       0.807       0.872       0.937       0.950       0.974
+    PW3_T1           0.769       0.801       0.818       0.904       0.990       1.007       1.039
+    PW4_T1           0.892       0.919       0.934       1.008       1.082       1.096       1.124
+    PW5_T1           0.934       0.955       0.965       1.021       1.076       1.087       1.107
+    PW6_T1           0.624       0.662       0.681       0.780       0.880       0.899       0.937
+
+ C21      BY
+    EXPR3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_EXPR4 BY
+    EXPR4_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    EXPR4_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    EXPR5_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    EXPR5_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_PW             0.068       0.097       0.111       0.188       0.264       0.279       0.307
+
+ C21      ON
+    TAU1            -0.315      -0.290      -0.277      -0.211      -0.145      -0.133      -0.108
+    M_PW            -0.125      -0.087      -0.068       0.033       0.134       0.153       0.191
+    INTER           -0.345      -0.289      -0.260      -0.109       0.043       0.071       0.128
+    INTSE           -0.250      -0.192      -0.162      -0.006       0.149       0.179       0.238
+
+ TAU1     ON
+    SAMPLE          -0.590      -0.544      -0.521      -0.399      -0.278      -0.255      -0.209
+    GROUPER         -0.104      -0.049      -0.021       0.124       0.270       0.298       0.352
+    GROUPSE         -0.253      -0.199      -0.171      -0.028       0.116       0.144       0.198
+
+ C21      ON
+    SAMPLE          -0.175      -0.136      -0.117      -0.015       0.088       0.107       0.146
+    GROUPER         -0.076      -0.034      -0.012       0.103       0.217       0.239       0.282
+    GROUPSE         -0.139      -0.095      -0.073       0.043       0.160       0.182       0.226
+
+ TAU1     WITH
+    IS_EXPR45        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_EXPR45        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_EXPR45        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_EXPR4 WITH
+    M_PW            -0.044      -0.031      -0.025       0.008       0.041       0.047       0.060
+
+ PW3_T1   WITH
+    PW5_T1          -0.216      -0.202      -0.196      -0.160      -0.124      -0.117      -0.104
+
+ Intercepts
+    EXPR1_T1         3.068       3.111       3.133       3.246       3.360       3.382       3.424
+    EXPR2_T1         3.145       3.181       3.200       3.298       3.396       3.415       3.451
+    EXPR3_T1         3.061       3.104       3.126       3.241       3.356       3.378       3.421
+    EXPR4_T1         2.911       2.952       2.973       3.082       3.192       3.213       3.254
+    EXPR5_T1         2.871       2.909       2.929       3.031       3.132       3.152       3.190
+    EXPR6_T1         2.997       3.038       3.059       3.168       3.276       3.297       3.338
+    EXPR1_T2         3.068       3.111       3.133       3.246       3.360       3.382       3.424
+    EXPR2_T2         3.145       3.181       3.200       3.298       3.396       3.415       3.451
+    EXPR3_T2         3.061       3.104       3.126       3.241       3.356       3.378       3.421
+    EXPR4_T2         2.911       2.952       2.973       3.082       3.192       3.213       3.254
+    EXPR5_T2         2.871       2.909       2.929       3.031       3.132       3.152       3.190
+    EXPR6_T2         2.997       3.038       3.059       3.168       3.276       3.297       3.338
+    PW1_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW2_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW3_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW4_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW5_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW6_T1          -0.099      -0.076      -0.063       0.001       0.065       0.077       0.101
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.072      -0.037      -0.020       0.073       0.165       0.182       0.217
+
+ Variances
+    M_PW             0.510       0.543       0.560       0.648       0.736       0.753       0.786
+    IS_EXPR45        0.095       0.109       0.116       0.152       0.187       0.194       0.208
+
+ Residual Variances
+    EXPR1_T1         0.210       0.223       0.230       0.265       0.300       0.307       0.320
+    EXPR2_T1         0.274       0.291       0.299       0.344       0.388       0.397       0.413
+    EXPR3_T1         0.153       0.170       0.178       0.223       0.268       0.277       0.294
+    EXPR4_T1         0.169       0.185       0.193       0.235       0.276       0.284       0.300
+    EXPR5_T1         0.299       0.319       0.329       0.382       0.436       0.446       0.466
+    EXPR6_T1         0.202       0.217       0.225       0.265       0.305       0.313       0.328
+    EXPR1_T2         0.192       0.210       0.220       0.269       0.319       0.328       0.347
+    EXPR2_T2         0.230       0.252       0.263       0.322       0.381       0.392       0.414
+    EXPR3_T2         0.105       0.115       0.120       0.146       0.172       0.177       0.187
+    EXPR4_T2         0.100       0.111       0.117       0.147       0.177       0.183       0.194
+    EXPR5_T2         0.209       0.229       0.239       0.291       0.343       0.353       0.373
+    EXPR6_T2         0.164       0.192       0.206       0.281       0.355       0.370       0.398
+    PW1_T1           0.278       0.295       0.304       0.349       0.395       0.404       0.421
+    PW2_T1           0.422       0.442       0.452       0.507       0.561       0.572       0.592
+    PW3_T1           0.379       0.400       0.412       0.470       0.529       0.540       0.562
+    PW4_T1           0.264       0.282       0.292       0.342       0.392       0.402       0.420
+    PW5_T1           0.245       0.264       0.274       0.325       0.376       0.386       0.405
+    PW6_T1           0.475       0.506       0.522       0.605       0.688       0.704       0.735
+    TAU1             0.593       0.619       0.632       0.702       0.771       0.784       0.810
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.143       0.160       0.168       0.212       0.257       0.265       0.282
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    EXPR3_T1         0.841       0.850       0.855       0.880       0.905       0.910       0.919
+    EXPR2_T1         0.713       0.725       0.732       0.765       0.799       0.805       0.818
+    EXPR1_T1         0.821       0.829       0.833       0.854       0.876       0.880       0.888
+    EXPR4_T1         0.744       0.756       0.762       0.795       0.827       0.834       0.846
+    EXPR5_T1         0.629       0.644       0.652       0.692       0.732       0.740       0.754
+    EXPR6_T1         0.803       0.812       0.817       0.843       0.869       0.874       0.883
+
+ TAU2     BY
+    EXPR3_T2         0.881       0.887       0.891       0.909       0.927       0.931       0.938
+    EXPR2_T2         0.695       0.710       0.719       0.761       0.803       0.811       0.827
+    EXPR1_T2         0.795       0.806       0.812       0.841       0.871       0.877       0.888
+    EXPR4_T2         0.767       0.779       0.786       0.818       0.850       0.856       0.868
+    EXPR5_T2         0.640       0.656       0.665       0.709       0.753       0.761       0.778
+    EXPR6_T2         0.757       0.773       0.781       0.824       0.866       0.875       0.891
+
+ M_PW     BY
+    PW1_T1           0.757       0.768       0.774       0.806       0.838       0.844       0.855
+    PW2_T1           0.646       0.659       0.666       0.702       0.738       0.745       0.759
+    PW3_T1           0.664       0.679       0.687       0.728       0.768       0.776       0.791
+    PW4_T1           0.763       0.774       0.780       0.811       0.842       0.848       0.859
+    PW5_T1           0.772       0.784       0.790       0.822       0.853       0.859       0.871
+    PW6_T1           0.535       0.558       0.569       0.628       0.688       0.699       0.721
+
+ C21      BY
+    EXPR3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_EXPR4 BY
+    EXPR4_T1         0.310       0.327       0.335       0.379       0.423       0.431       0.447
+    EXPR4_T2         0.336       0.353       0.362       0.409       0.455       0.464       0.481
+    EXPR5_T1         0.312       0.329       0.338       0.384       0.430       0.439       0.456
+    EXPR5_T2         0.336       0.354       0.363       0.412       0.461       0.470       0.488
+
+ TAU2     ON
+    TAU1             0.960       0.981       0.992       1.048       1.104       1.115       1.136
+    C21              0.475       0.504       0.519       0.598       0.676       0.691       0.720
+
+ TAU1     ON
+    M_PW             0.066       0.092       0.105       0.173       0.241       0.254       0.279
+
+ C21      ON
+    TAU1            -0.519      -0.483      -0.465      -0.371      -0.276      -0.258      -0.223
+    M_PW            -0.199      -0.139      -0.108       0.053       0.215       0.246       0.306
+    INTER           -0.552      -0.462      -0.416      -0.175       0.065       0.111       0.201
+    INTSE           -0.404      -0.309      -0.261      -0.010       0.241       0.289       0.383
+
+ TAU1     ON
+    SAMPLE          -0.668      -0.617      -0.592      -0.457      -0.322      -0.296      -0.246
+    GROUPER         -0.119      -0.056      -0.024       0.142       0.309       0.341       0.403
+    GROUPSE         -0.289      -0.228      -0.196      -0.032       0.133       0.164       0.226
+
+ C21      ON
+    SAMPLE          -0.351      -0.274      -0.235      -0.029       0.176       0.215       0.292
+    GROUPER         -0.149      -0.064      -0.021       0.206       0.432       0.476       0.560
+    GROUPSE         -0.278      -0.191      -0.146       0.087       0.320       0.365       0.452
+
+ TAU1     WITH
+    IS_EXPR45        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_EXPR45      999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_EXPR45        0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_EXPR4 WITH
+    M_PW            -0.139      -0.100      -0.080       0.025       0.130       0.150       0.190
+
+ PW3_T1   WITH
+    PW5_T1          -0.546      -0.514      -0.497      -0.409      -0.321      -0.304      -0.272
+
+ Intercepts
+    EXPR1_T1         3.006       3.071       3.104       3.276       3.449       3.482       3.546
+    EXPR2_T1         3.321       3.392       3.429       3.620       3.811       3.848       3.919
+    EXPR3_T1         2.978       3.045       3.080       3.261       3.443       3.477       3.545
+    EXPR4_T1         2.751       2.811       2.841       2.999       3.157       3.187       3.247
+    EXPR5_T1         2.746       2.804       2.833       2.987       3.142       3.171       3.229
+    EXPR6_T1         3.024       3.092       3.127       3.310       3.492       3.527       3.595
+    EXPR1_T2         3.074       3.148       3.185       3.382       3.579       3.617       3.690
+    EXPR2_T2         3.434       3.514       3.556       3.771       3.987       4.028       4.109
+    EXPR3_T2         3.197       3.277       3.318       3.532       3.747       3.788       3.868
+    EXPR4_T2         2.941       3.011       3.047       3.234       3.421       3.457       3.527
+    EXPR5_T2         2.923       2.991       3.026       3.207       3.388       3.423       3.491
+    EXPR6_T2         3.051       3.132       3.173       3.389       3.605       3.647       3.727
+    PW1_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW2_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW3_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW4_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW5_T1          -0.099      -0.075      -0.063       0.001       0.065       0.077       0.101
+    PW6_T1          -0.099      -0.076      -0.063       0.001       0.065       0.077       0.101
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.142      -0.074      -0.038       0.146       0.329       0.365       0.433
+
+ Variances
+    M_PW             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_EXPR45        1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    EXPR1_T1         0.213       0.227       0.234       0.270       0.307       0.314       0.328
+    EXPR2_T1         0.334       0.353       0.363       0.414       0.466       0.475       0.495
+    EXPR3_T1         0.157       0.174       0.182       0.226       0.270       0.278       0.295
+    EXPR4_T1         0.163       0.177       0.184       0.222       0.260       0.267       0.281
+    EXPR5_T1         0.295       0.313       0.322       0.372       0.421       0.430       0.449
+    EXPR6_T1         0.221       0.238       0.246       0.289       0.333       0.341       0.357
+    EXPR1_T2         0.214       0.232       0.242       0.292       0.342       0.352       0.371
+    EXPR2_T2         0.321       0.345       0.357       0.421       0.485       0.498       0.522
+    EXPR3_T2         0.122       0.134       0.140       0.174       0.207       0.213       0.225
+    EXPR4_T2         0.111       0.123       0.129       0.162       0.195       0.201       0.213
+    EXPR5_T2         0.238       0.259       0.270       0.326       0.382       0.393       0.413
+    EXPR6_T2         0.211       0.238       0.251       0.322       0.392       0.405       0.432
+    PW1_T1           0.271       0.290       0.300       0.350       0.401       0.411       0.430
+    PW2_T1           0.428       0.447       0.456       0.507       0.558       0.567       0.586
+    PW3_T1           0.378       0.400       0.411       0.470       0.530       0.541       0.563
+    PW4_T1           0.264       0.283       0.292       0.342       0.392       0.402       0.420
+    PW5_T1           0.244       0.263       0.273       0.325       0.377       0.387       0.406
+    PW6_T1           0.489       0.517       0.531       0.605       0.680       0.694       0.722
+    TAU1             0.863       0.876       0.883       0.918       0.953       0.960       0.973
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.745       0.771       0.785       0.854       0.924       0.938       0.964
+
+
+PLOT INFORMATION
+
+The following plots are available:
+
+  Loop plots
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\socialengagement\lc_se_expr_pw_in
+
+     Beginning Time:  15:10:49
+        Ending Time:  15:10:51
+       Elapsed Time:  00:00:02
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen

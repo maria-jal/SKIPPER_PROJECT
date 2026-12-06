@@ -1,0 +1,133 @@
+TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+Expressive skill - PW
+
+Strong ME across time assumed
+
+DATA: file = data.dat;
+
+VARIABLE: NAMES = groupER groupSE sample 
+                  STRE1 IMPU1 OPTI1 CONF1 ANGM1 
+                  STRE2 IMPU2 OPTI2 CONF2 ANGM2 
+                  opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1 
+                  opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2 
+                  stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1 
+                  stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2 
+                  angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1 
+                  angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2 
+                  impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1 
+                  impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2 
+                  conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1 
+                  conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2 
+                  LEAD1 CONV1 PERS1 EXPR1 
+                  LEAD2 CONV2 PERS2 EXPR2 
+                  lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1 
+                  lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2 
+                  conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1 
+                  conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2 
+                  expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1 
+                  expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2 
+                  pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1 
+                  pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2 
+                  ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1 
+                  AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1 
+                  FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1 
+                  PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+           MISSING = ALL (-999); 
+
+           USEVARIABLES = groupER groupSE sample
+                  expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1 
+                  expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2 
+                  PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+DEFINE: standardize PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+                  
+ANALYSIS: ESTIMATOR = MLR;
+          TYPE = GENERAL RANDOM;
+          ALGORITHM = INTEGRATION;         
+          
+MODEL: 
+TAU1 by expr3_t1
+        expr2_t1 (a)
+        expr1_t1 (b)
+        expr4_t1 (c)
+        expr5_t1 (d)
+        expr6_t1 (e);
+TAU2 by expr3_t2
+        expr2_t2 (a)
+        expr1_t2 (b)
+        expr4_t2 (c)
+        expr5_t2 (d)
+        expr6_t2 (e);
+
+M_PW by PW1_t1 
+         PW2_t1
+         PW3_t1
+         PW4_t1
+         PW5_t1
+         PW6_t1;
+
+
+
+TAU1*; ! latent state factor variance estimated at Time 1
+[TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+! define change score variable
+C21 by expr3_t1@0; 
+TAU2 on TAU1@1 C21@1;
+TAU2@0;
+
+! define interaction
+intER | M_PW XWITH groupER;
+intSE | M_PW XWITH groupSE;
+
+! change score regression on previous states with slope coefficient gamma1t
+TAU1 on sample groupER groupSE M_PW;
+C21 on TAU1 (gamma12);
+C21 on sample
+       groupER (b1)
+       groupSE (b2)
+       M_PW (b3)
+       intER (b4)
+       intSE (b5);
+
+! latent intercepts gamma0t
+[C21*] (gamma02);
+
+C21* ;! latent change factor residual variances
+
+
+! intercepts are set equal across time for the same variable
+[expr3_t1 expr3_t2] (k);
+[expr2_t1 expr2_t2] (f);
+[expr1_t1 expr1_t2] (g);
+[expr4_t1 expr4_t2] (h);
+[expr5_t1 expr5_t2] (i);
+[expr6_t1 expr6_t2] (j);
+
+! measurement error variances
+expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1; 
+expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2; 
+
+
+! indicator-specific (IS) factors
+IS_EXPR45 by expr4_t1@1 expr4_t2@1 expr5_t1@1 expr5_t2@1;
+
+! state and IS factors are by definition uncorrelated
+TAU1-TAU2 C21 with IS_EXPR45@0;
+
+! covariances
+PW3_t1 with PW5_t1;
+
+MODEL CONSTRAINT:
+        PLOT(lineCG lineER lineSE);
+        LOOP(VAL,-2,2,0.1);
+        lineCG = gamma02 + b3*VAL;
+        lineER = gamma02 + b1 + (b3+b4)*VAL;
+        lineSE = gamma02 + b2 + (b3+b5)*VAL;
+
+PLOT: 
+        TYPE = plot2;
+
+OUTPUT: SAMPSTAT STDY CINTERVAL;  

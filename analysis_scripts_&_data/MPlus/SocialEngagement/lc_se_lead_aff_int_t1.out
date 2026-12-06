@@ -1,0 +1,1196 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+10/29/2026  10:17 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Leadership skill - AFF
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1;
+
+  DEFINE: standardize AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+            TYPE = RANDOM;
+            ALGORITHM = INTEGRATION;
+
+  MODEL:
+  TAU1 by lead3_t1
+          lead2_t1 (a)
+          lead1_t1 (b)
+          lead4_t1 (c)
+          lead5_t1 (d)
+          lead6_t1 (e);
+  TAU2 by lead3_t2
+          lead2_t2 (a)
+          lead1_t2 (b)
+          lead4_t2 (c)
+          lead5_t2 (d)
+          lead6_t2 (e);
+
+  M_AFF by AFF1_t1
+         AFF2_t1
+         AFF3_t1
+         AFF4_t1
+         AFF5_t1
+         AFF6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by lead3_t1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! define interaction
+  intER | M_AFF XWITH groupER;
+  intSE | M_AFF XWITH groupSE;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_AFF;
+  C21 on TAU1 (gamma12);
+  C21 on sample
+         groupER (b1)
+         groupSE (b2)
+         M_AFF (b3)
+         intER (b4)
+         intSE (b5);
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+  ! intercepts are set equal across time for the same variable
+  [lead3_t1 lead3_t2] (k);
+  [lead2_t1 lead2_t2] (f);
+  [lead1_t1 lead1_t2] (g);
+  [lead4_t1 lead4_t2] (h);
+  [lead5_t1 lead5_t2] (i);
+  [lead6_t1 lead6_t2] (j);
+
+  ! measurement error variances
+  lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1;
+  lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2;
+
+
+  ! indicator-specific (IS) factors
+  IS_LEAD5 by lead5_t1@1 lead5_t2@1;
+  IS_LEAD4 by lead4_t1@1 lead4_t2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_LEAD5@0 IS_LEAD4@0;
+
+  ! covariances
+  IS_LEAD5 with IS_LEAD4;
+
+  ! covariances
+
+  MODEL CONSTRAINT:
+          PLOT(lineCG lineER lineSE);
+          LOOP(VAL,-2,2,0.1);
+          lineCG = gamma02 + b3*VAL;
+          lineER = gamma02 + b1 + (b3+b4)*VAL;
+          lineSE = gamma02 + b2 + (b3+b5)*VAL;
+
+  PLOT:
+          TYPE = plot2;
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Leadership skill - AFF
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   18
+Number of independent variables                                  3
+Number of continuous latent variables                            8
+
+Observed dependent variables
+
+  Continuous
+   LEAD1_T1    LEAD2_T1    LEAD3_T1    LEAD4_T1    LEAD5_T1    LEAD6_T1
+   LEAD1_T2    LEAD2_T2    LEAD3_T2    LEAD4_T2    LEAD5_T2    LEAD6_T2
+   AFF1_T1     AFF2_T1     AFF3_T1     AFF4_T1     AFF5_T1     AFF6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_AFF       C21         IS_LEAD5    IS_LEAD4
+   INTER       INTSE
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-02
+    Relative loglikelihood change                        0.100D-05
+    Derivative                                           0.100D-02
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Integration Specifications
+  Type                                                    STANDARD
+  Number of integration points                                  15
+  Dimensions of numerical integration                            1
+  Adaptive quadrature                                           ON
+Cholesky                                                       OFF
+
+Input data file(s)
+  data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns            11
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       0.978
+ LEAD2_T1       0.978         0.978
+ LEAD3_T1       0.978         0.978         0.978
+ LEAD4_T1       0.978         0.978         0.978         0.978
+ LEAD5_T1       0.978         0.978         0.978         0.978         0.978
+ LEAD6_T1       0.978         0.978         0.978         0.978         0.978
+ LEAD1_T2       0.546         0.546         0.546         0.546         0.546
+ LEAD2_T2       0.538         0.538         0.538         0.538         0.538
+ LEAD3_T2       0.534         0.534         0.534         0.534         0.534
+ LEAD4_T2       0.534         0.534         0.534         0.534         0.534
+ LEAD5_T2       0.531         0.531         0.531         0.531         0.531
+ LEAD6_T2       0.529         0.529         0.529         0.529         0.529
+ AFF1_T1        0.969         0.969         0.969         0.969         0.969
+ AFF2_T1        0.969         0.969         0.969         0.969         0.969
+ AFF3_T1        0.969         0.969         0.969         0.969         0.969
+ AFF4_T1        0.969         0.969         0.969         0.969         0.969
+ AFF5_T1        0.969         0.969         0.969         0.969         0.969
+ AFF6_T1        0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       0.978
+ LEAD1_T2       0.546         0.566
+ LEAD2_T2       0.538         0.559         0.559
+ LEAD3_T2       0.534         0.554         0.554         0.554
+ LEAD4_T2       0.534         0.554         0.554         0.554         0.554
+ LEAD5_T2       0.531         0.551         0.551         0.551         0.551
+ LEAD6_T2       0.529         0.550         0.550         0.550         0.550
+ AFF1_T1        0.969         0.544         0.537         0.532         0.532
+ AFF2_T1        0.969         0.544         0.537         0.532         0.532
+ AFF3_T1        0.969         0.544         0.537         0.532         0.532
+ AFF4_T1        0.969         0.544         0.537         0.532         0.532
+ AFF5_T1        0.969         0.544         0.537         0.532         0.532
+ AFF6_T1        0.969         0.544         0.537         0.532         0.532
+ GROUPER        0.978         0.566         0.559         0.554         0.554
+ GROUPSE        0.978         0.566         0.559         0.554         0.554
+ SAMPLE         0.978         0.566         0.559         0.554         0.554
+
+
+           Covariance Coverage
+              LEAD5_T2      LEAD6_T2      AFF1_T1       AFF2_T1       AFF3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       0.551
+ LEAD6_T2       0.550         0.550
+ AFF1_T1        0.529         0.528         0.972
+ AFF2_T1        0.529         0.528         0.972         0.972
+ AFF3_T1        0.529         0.528         0.972         0.972         0.972
+ AFF4_T1        0.529         0.528         0.972         0.972         0.972
+ AFF5_T1        0.529         0.528         0.972         0.972         0.972
+ AFF6_T1        0.529         0.528         0.972         0.972         0.972
+ GROUPER        0.551         0.550         0.972         0.972         0.972
+ GROUPSE        0.551         0.550         0.972         0.972         0.972
+ SAMPLE         0.551         0.550         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              AFF4_T1       AFF5_T1       AFF6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ AFF4_T1        0.972
+ AFF5_T1        0.972         0.972
+ AFF6_T1        0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         1.000
+ GROUPSE        0.972         0.972         0.972         1.000         1.000
+ SAMPLE         0.972         0.972         0.972         1.000         1.000
+
+
+           Covariance Coverage
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+                3.028         3.082         3.005         3.680         2.634
+
+
+           Means
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+                2.827         3.065         3.139         3.008         3.726
+
+
+           Means
+              LEAD5_T2      LEAD6_T2      AFF1_T1       AFF2_T1       AFF3_T1
+              ________      ________      ________      ________      ________
+                2.654         2.905         0.003         0.004         0.004
+
+
+           Means
+              AFF4_T1       AFF5_T1       AFF6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+                0.003         0.004         0.002         0.340         0.400
+
+
+           Means
+              SAMPLE
+              ________
+               -0.185
+
+
+           Covariances
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       0.815
+ LEAD2_T1       0.588         0.963
+ LEAD3_T1       0.721         0.745         1.090
+ LEAD4_T1       0.366         0.385         0.435         0.780
+ LEAD5_T1       0.562         0.516         0.666         0.276         1.358
+ LEAD6_T1       0.501         0.502         0.625         0.301         0.527
+ LEAD1_T2       0.510         0.473         0.603         0.300         0.494
+ LEAD2_T2       0.474         0.560         0.636         0.354         0.459
+ LEAD3_T2       0.565         0.579         0.759         0.359         0.550
+ LEAD4_T2       0.293         0.299         0.354         0.453         0.236
+ LEAD5_T2       0.441         0.435         0.508         0.170         0.890
+ LEAD6_T2       0.469         0.443         0.546         0.256         0.376
+ AFF1_T1        0.154         0.145         0.193         0.104         0.162
+ AFF2_T1        0.183         0.126         0.170         0.097         0.148
+ AFF3_T1        0.167         0.099         0.178         0.102         0.185
+ AFF4_T1        0.228         0.207         0.272         0.168         0.213
+ AFF5_T1        0.143         0.095         0.133         0.066         0.126
+ AFF6_T1        0.225         0.204         0.279         0.181         0.337
+ GROUPER        0.054         0.047         0.063         0.007         0.051
+ GROUPSE       -0.062        -0.044        -0.057        -0.003        -0.052
+ SAMPLE        -0.019         0.003        -0.015        -0.007        -0.060
+
+
+           Covariances
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       0.862
+ LEAD1_T2       0.496         0.724
+ LEAD2_T2       0.511         0.574         0.868
+ LEAD3_T2       0.519         0.635         0.688         0.948
+ LEAD4_T2       0.280         0.295         0.403         0.388         0.714
+ LEAD5_T2       0.406         0.470         0.457         0.543         0.223
+ LEAD6_T2       0.552         0.467         0.488         0.556         0.265
+ AFF1_T1        0.169         0.156         0.086         0.184         0.048
+ AFF2_T1        0.156         0.232         0.100         0.178         0.083
+ AFF3_T1        0.202         0.187         0.080         0.190         0.081
+ AFF4_T1        0.276         0.274         0.226         0.268         0.182
+ AFF5_T1        0.098         0.189         0.093         0.197         0.025
+ AFF6_T1        0.267         0.211         0.191         0.274         0.209
+ GROUPER        0.032         0.062         0.061         0.067         0.026
+ GROUPSE       -0.044        -0.027        -0.019        -0.024         0.001
+ SAMPLE        -0.025        -0.025         0.008         0.005        -0.006
+
+
+           Covariances
+              LEAD5_T2      LEAD6_T2      AFF1_T1       AFF2_T1       AFF3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       1.047
+ LEAD6_T2       0.392         0.766
+ AFF1_T1        0.190         0.169         0.999
+ AFF2_T1        0.205         0.144         0.589         0.998
+ AFF3_T1        0.213         0.192         0.693         0.624         0.998
+ AFF4_T1        0.250         0.229         0.522         0.598         0.544
+ AFF5_T1        0.208         0.141         0.524         0.535         0.486
+ AFF6_T1        0.309         0.222         0.418         0.429         0.435
+ GROUPER        0.058         0.045         0.032         0.032         0.047
+ GROUPSE       -0.048        -0.041        -0.045        -0.025        -0.051
+ SAMPLE        -0.028        -0.004        -0.084        -0.112        -0.095
+
+
+           Covariances
+              AFF4_T1       AFF5_T1       AFF6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ AFF4_T1        0.998
+ AFF5_T1        0.460         0.999
+ AFF6_T1        0.440         0.314         0.998
+ GROUPER        0.013         0.037         0.030         0.224
+ GROUPSE       -0.030        -0.046        -0.009        -0.136         0.240
+ SAMPLE        -0.088        -0.081        -0.097        -0.008         0.004
+
+
+           Covariances
+              SAMPLE
+              ________
+ SAMPLE         0.216
+
+
+           Correlations
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       1.000
+ LEAD2_T1       0.663         1.000
+ LEAD3_T1       0.765         0.727         1.000
+ LEAD4_T1       0.459         0.444         0.472         1.000
+ LEAD5_T1       0.534         0.451         0.548         0.268         1.000
+ LEAD6_T1       0.598         0.551         0.645         0.366         0.487
+ LEAD1_T2       0.663         0.566         0.679         0.399         0.498
+ LEAD2_T2       0.563         0.613         0.654         0.430         0.422
+ LEAD3_T2       0.643         0.605         0.747         0.417         0.485
+ LEAD4_T2       0.384         0.361         0.401         0.607         0.240
+ LEAD5_T2       0.477         0.433         0.476         0.188         0.746
+ LEAD6_T2       0.593         0.516         0.597         0.331         0.368
+ AFF1_T1        0.170         0.148         0.185         0.118         0.139
+ AFF2_T1        0.203         0.128         0.163         0.109         0.127
+ AFF3_T1        0.185         0.101         0.171         0.116         0.159
+ AFF4_T1        0.253         0.212         0.261         0.190         0.183
+ AFF5_T1        0.158         0.097         0.127         0.075         0.108
+ AFF6_T1        0.249         0.208         0.267         0.205         0.289
+ GROUPER        0.126         0.101         0.127         0.017         0.093
+ GROUPSE       -0.141        -0.091        -0.111        -0.007        -0.090
+ SAMPLE        -0.045         0.008        -0.031        -0.016        -0.110
+
+
+           Correlations
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       1.000
+ LEAD1_T2       0.628         1.000
+ LEAD2_T2       0.591         0.723         1.000
+ LEAD3_T2       0.574         0.766         0.759         1.000
+ LEAD4_T2       0.358         0.411         0.511         0.472         1.000
+ LEAD5_T2       0.427         0.539         0.479         0.545         0.258
+ LEAD6_T2       0.680         0.627         0.598         0.652         0.359
+ AFF1_T1        0.182         0.183         0.092         0.189         0.057
+ AFF2_T1        0.168         0.273         0.108         0.183         0.098
+ AFF3_T1        0.217         0.220         0.086         0.196         0.096
+ AFF4_T1        0.297         0.323         0.243         0.275         0.216
+ AFF5_T1        0.106         0.222         0.100         0.202         0.030
+ AFF6_T1        0.288         0.248         0.205         0.282         0.248
+ GROUPER        0.073         0.154         0.138         0.146         0.065
+ GROUPSE       -0.096        -0.064        -0.041        -0.051         0.002
+ SAMPLE        -0.058        -0.064         0.019         0.011        -0.016
+
+
+           Correlations
+              LEAD5_T2      LEAD6_T2      AFF1_T1       AFF2_T1       AFF3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       1.000
+ LEAD6_T2       0.438         1.000
+ AFF1_T1        0.186         0.193         1.000
+ AFF2_T1        0.201         0.164         0.590         1.000
+ AFF3_T1        0.208         0.219         0.694         0.625         1.000
+ AFF4_T1        0.245         0.262         0.523         0.599         0.545
+ AFF5_T1        0.203         0.161         0.525         0.536         0.487
+ AFF6_T1        0.302         0.253         0.419         0.430         0.435
+ GROUPER        0.120         0.109         0.068         0.068         0.100
+ GROUPSE       -0.095        -0.095        -0.091        -0.051        -0.105
+ SAMPLE        -0.059        -0.010        -0.180        -0.241        -0.205
+
+
+           Correlations
+              AFF4_T1       AFF5_T1       AFF6_T1       GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ AFF4_T1        1.000
+ AFF5_T1        0.461         1.000
+ AFF6_T1        0.440         0.315         1.000
+ GROUPER        0.027         0.077         0.062         1.000
+ GROUPSE       -0.061        -0.093        -0.018        -0.586         1.000
+ SAMPLE        -0.190        -0.174        -0.209        -0.038         0.016
+
+
+           Correlations
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -12404.760
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     LEAD1_T1              3.030      -0.071       1.000    3.91%       2.000      3.000      3.000
+             665.000       0.820      -0.408       5.000    3.76%       3.000      4.000
+     LEAD2_T1              3.086       0.037       1.000    3.76%       2.000      3.000      3.000
+             665.000       0.966      -0.622       5.000    7.07%       3.000      4.000
+     LEAD3_T1              3.009      -0.034       1.000    7.07%       2.000      3.000      3.000
+             665.000       1.095      -0.700       5.000    6.77%       3.000      4.000
+     LEAD4_T1              3.684      -0.502       1.000    1.35%       3.000      4.000      4.000
+             665.000       0.781       0.105       5.000   16.24%       4.000      4.000
+     LEAD5_T1              2.632       0.241       1.000   19.25%       2.000      2.000      3.000
+             665.000       1.361      -0.868       5.000    5.86%       3.000      4.000
+     LEAD6_T1              2.830       0.197       1.000    5.71%       2.000      3.000      3.000
+             665.000       0.866      -0.347       5.000    3.76%       3.000      4.000
+     LEAD1_T2              3.055      -0.052       1.000    2.60%       2.000      3.000      3.000
+             385.000       0.717      -0.274       5.000    3.12%       3.000      4.000
+     LEAD2_T2              3.118       0.010       1.000    3.68%       2.000      3.000      3.000
+             380.000       0.883      -0.291       5.000    7.11%       3.000      4.000
+     LEAD3_T2              2.987      -0.008       1.000    6.10%       2.000      3.000      3.000
+             377.000       0.952      -0.406       5.000    5.57%       3.000      4.000
+     LEAD4_T2              3.698      -0.341       1.000    0.53%       3.000      4.000      4.000
+             377.000       0.710      -0.160       5.000   15.92%       4.000      4.000
+     LEAD5_T2              2.688       0.163       1.000   12.27%       2.000      2.000      3.000
+             375.000       1.031      -0.505       5.000    3.73%       3.000      4.000
+     LEAD6_T2              2.888       0.268       1.000    2.67%       2.000      3.000      3.000
+             374.000       0.757      -0.389       5.000    3.21%       3.000      4.000
+     AFF1_T1               0.000      -0.399      -2.498    3.18%      -0.825      0.011      0.011
+             661.000       1.000      -0.187       1.684    8.93%       0.011      0.848
+     AFF2_T1               0.000      -0.563      -2.654    2.42%      -1.026     -0.212     -0.212
+             661.000       1.000      -0.171       1.416   14.98%       0.602      0.602
+     AFF3_T1               0.000      -0.311      -2.110    6.51%      -0.552     -0.552      0.228
+             661.000       1.000      -0.482       1.786    6.20%       0.228      1.007
+     AFF4_T1               0.000      -0.734      -3.721    1.06%      -0.613     -0.613      0.423
+             661.000       1.000       1.293       1.459   16.34%       0.423      0.423
+     AFF5_T1               0.000      -0.328      -2.160    6.20%      -0.554      0.249      0.249
+             661.000       1.000      -0.303       1.855    6.05%       0.249      1.052
+     AFF6_T1               0.000      -0.382      -2.246    5.30%      -0.642      0.160      0.160
+             661.000       1.000      -0.358       1.764    6.35%       0.160      0.962
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       60
+
+Loglikelihood
+
+          H0 Value                      -11403.070
+          H0 Scaling Correction Factor      1.1630
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   22926.139
+          Bayesian (BIC)                 23197.465
+          Sample-Size Adjusted BIC       23006.958
+            (n* = (n + 2) / 24)
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD3_T1           1.000      0.000    999.000    999.000
+    LEAD2_T1           0.849      0.024     35.266      0.000
+    LEAD1_T1           0.813      0.022     36.823      0.000
+    LEAD4_T1           0.501      0.036     13.722      0.000
+    LEAD5_T1           0.714      0.038     18.951      0.000
+    LEAD6_T1           0.719      0.028     25.456      0.000
+
+ TAU2     BY
+    LEAD3_T2           1.000      0.000    999.000    999.000
+    LEAD2_T2           0.849      0.024     35.266      0.000
+    LEAD1_T2           0.813      0.022     36.823      0.000
+    LEAD4_T2           0.501      0.036     13.722      0.000
+    LEAD5_T2           0.714      0.038     18.951      0.000
+    LEAD6_T2           0.719      0.028     25.456      0.000
+
+ M_AFF    BY
+    AFF1_T1            1.000      0.000    999.000    999.000
+    AFF2_T1            0.996      0.058     17.321      0.000
+    AFF3_T1            1.025      0.039     26.494      0.000
+    AFF4_T1            0.906      0.062     14.592      0.000
+    AFF5_T1            0.815      0.052     15.810      0.000
+    AFF6_T1            0.704      0.053     13.309      0.000
+
+ C21      BY
+    LEAD3_T1           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 BY
+    LEAD5_T1           1.000      0.000    999.000    999.000
+    LEAD5_T2           1.000      0.000    999.000    999.000
+
+ IS_LEAD4 BY
+    LEAD4_T1           1.000      0.000    999.000    999.000
+    LEAD4_T2           1.000      0.000    999.000    999.000
+
+ TAU2       ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1       ON
+    M_AFF              0.343      0.061      5.625      0.000
+
+ C21        ON
+    TAU1              -0.180      0.032     -5.530      0.000
+    M_AFF              0.123      0.077      1.594      0.111
+    INTER             -0.051      0.123     -0.414      0.679
+    INTSE             -0.027      0.092     -0.296      0.767
+
+ TAU1       ON
+    SAMPLE             0.057      0.077      0.742      0.458
+    GROUPER            0.153      0.095      1.604      0.109
+    GROUPSE           -0.110      0.094     -1.175      0.240
+
+ C21        ON
+    SAMPLE             0.084      0.061      1.380      0.167
+    GROUPER            0.212      0.067      3.149      0.002
+    GROUPSE            0.192      0.065      2.936      0.003
+
+ TAU1     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4          -0.062      0.023     -2.765      0.006
+    M_AFF              0.054      0.030      1.811      0.070
+
+ IS_LEAD4 WITH
+    M_AFF              0.006      0.028      0.212      0.832
+
+ Intercepts
+    LEAD1_T1           3.033      0.062     48.693      0.000
+    LEAD2_T1           3.092      0.065     47.705      0.000
+    LEAD3_T1           2.992      0.074     40.398      0.000
+    LEAD4_T1           3.690      0.046     81.105      0.000
+    LEAD5_T1           2.638      0.062     42.820      0.000
+    LEAD6_T1           2.847      0.058     48.769      0.000
+    LEAD1_T2           3.033      0.062     48.693      0.000
+    LEAD2_T2           3.092      0.065     47.705      0.000
+    LEAD3_T2           2.992      0.074     40.398      0.000
+    LEAD4_T2           3.690      0.046     81.105      0.000
+    LEAD5_T2           2.638      0.062     42.820      0.000
+    LEAD6_T2           2.847      0.058     48.769      0.000
+    AFF1_T1            0.000      0.039      0.008      0.994
+    AFF2_T1            0.000      0.039      0.008      0.994
+    AFF3_T1            0.000      0.039      0.008      0.994
+    AFF4_T1            0.000      0.039      0.007      0.994
+    AFF5_T1            0.000      0.039      0.006      0.995
+    AFF6_T1            0.000      0.039      0.005      0.996
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.090      0.049     -1.857      0.063
+
+ Variances
+    M_AFF              0.621      0.058     10.777      0.000
+    IS_LEAD5           0.499      0.043     11.555      0.000
+    IS_LEAD4           0.271      0.030      8.937      0.000
+
+ Residual Variances
+    LEAD1_T1           0.237      0.018     13.326      0.000
+    LEAD2_T1           0.364      0.025     14.339      0.000
+    LEAD3_T1           0.196      0.019     10.214      0.000
+    LEAD4_T1           0.287      0.032      9.053      0.000
+    LEAD5_T1           0.359      0.039      9.318      0.000
+    LEAD6_T1           0.410      0.033     12.301      0.000
+    LEAD1_T2           0.196      0.018     11.012      0.000
+    LEAD2_T2           0.269      0.025     10.818      0.000
+    LEAD3_T2           0.184      0.030      6.172      0.000
+    LEAD4_T2           0.249      0.037      6.691      0.000
+    LEAD5_T2           0.158      0.036      4.346      0.000
+    LEAD6_T2           0.346      0.032     10.653      0.000
+    AFF1_T1            0.376      0.036     10.515      0.000
+    AFF2_T1            0.384      0.032     12.084      0.000
+    AFF3_T1            0.348      0.030     11.674      0.000
+    AFF4_T1            0.490      0.039     12.676      0.000
+    AFF5_T1            0.588      0.044     13.354      0.000
+    AFF6_T1            0.692      0.046     15.107      0.000
+    TAU1               0.795      0.048     16.615      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.147      0.024      6.169      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.247E-04
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD3_T1           0.905      0.010     87.611      0.000
+    LEAD2_T1           0.797      0.016     51.298      0.000
+    LEAD1_T1           0.843      0.014     61.211      0.000
+    LEAD4_T1           0.532      0.034     15.843      0.000
+    LEAD5_T1           0.581      0.028     20.690      0.000
+    LEAD6_T1           0.726      0.024     30.633      0.000
+
+ TAU2     BY
+    LEAD3_T2           0.901      0.016     57.057      0.000
+    LEAD2_T2           0.824      0.018     46.831      0.000
+    LEAD1_T2           0.853      0.016     54.634      0.000
+    LEAD4_T2           0.525      0.037     14.367      0.000
+    LEAD5_T2           0.609      0.028     21.663      0.000
+    LEAD6_T2           0.736      0.025     29.296      0.000
+
+ M_AFF    BY
+    AFF1_T1            0.789      0.024     33.077      0.000
+    AFF2_T1            0.785      0.021     37.826      0.000
+    AFF3_T1            0.808      0.019     41.459      0.000
+    AFF4_T1            0.714      0.028     25.869      0.000
+    AFF5_T1            0.642      0.032     20.138      0.000
+    AFF6_T1            0.555      0.036     15.457      0.000
+
+ C21      BY
+    LEAD3_T1           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 BY
+    LEAD5_T1           0.611      0.025     24.545      0.000
+    LEAD5_T2           0.676      0.028     24.565      0.000
+
+ IS_LEAD4 BY
+    LEAD4_T1           0.589      0.031     19.191      0.000
+    LEAD4_T2           0.613      0.032     18.977      0.000
+
+ TAU2       ON
+    TAU1               1.055      0.031     33.684      0.000
+    C21                0.480      0.041     11.770      0.000
+
+ TAU1       ON
+    M_AFF              0.288      0.048      6.057      0.000
+
+ C21        ON
+    TAU1              -0.395      0.060     -6.612      0.000
+    M_AFF              0.226      0.137      1.655      0.098
+    INTER             -0.094      0.226     -0.415      0.679
+    INTSE             -0.050      0.170     -0.297      0.766
+
+ TAU1       ON
+    SAMPLE             0.061      0.082      0.744      0.457
+    GROUPER            0.163      0.101      1.604      0.109
+    GROUPSE           -0.117      0.100     -1.173      0.241
+
+ C21        ON
+    SAMPLE             0.197      0.142      1.387      0.165
+    GROUPER            0.497      0.154      3.221      0.001
+    GROUPSE            0.449      0.152      2.950      0.003
+
+ TAU1     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_LEAD5         999.000    999.000    999.000    999.000
+    IS_LEAD4         999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4          -0.170      0.061     -2.799      0.005
+    M_AFF              0.098      0.053      1.832      0.067
+
+ IS_LEAD4 WITH
+    M_AFF              0.015      0.069      0.211      0.833
+
+ Intercepts
+    LEAD1_T1           3.349      0.106     31.736      0.000
+    LEAD2_T1           3.093      0.094     32.793      0.000
+    LEAD3_T1           2.883      0.096     30.000      0.000
+    LEAD4_T1           4.178      0.134     31.177      0.000
+    LEAD5_T1           2.284      0.065     34.918      0.000
+    LEAD6_T1           3.060      0.090     33.953      0.000
+    LEAD1_T2           3.575      0.131     27.277      0.000
+    LEAD2_T2           3.373      0.124     27.113      0.000
+    LEAD3_T2           3.028      0.119     25.541      0.000
+    LEAD4_T2           4.349      0.164     26.480      0.000
+    LEAD5_T2           2.527      0.092     27.564      0.000
+    LEAD6_T2           3.275      0.116     28.155      0.000
+    AFF1_T1            0.000      0.039      0.008      0.994
+    AFF2_T1            0.000      0.039      0.008      0.994
+    AFF3_T1            0.000      0.039      0.008      0.994
+    AFF4_T1            0.000      0.039      0.007      0.994
+    AFF5_T1            0.000      0.039      0.006      0.995
+    AFF6_T1            0.000      0.039      0.005      0.996
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.211      0.112     -1.890      0.059
+
+ Variances
+    M_AFF              1.000      0.000    999.000    999.000
+    IS_LEAD5           1.000      0.000    999.000    999.000
+    IS_LEAD4           1.000      0.000    999.000    999.000
+
+ Residual Variances
+    LEAD1_T1           0.289      0.023     12.411      0.000
+    LEAD2_T1           0.364      0.025     14.691      0.000
+    LEAD3_T1           0.182      0.019      9.724      0.000
+    LEAD4_T1           0.367      0.038      9.775      0.000
+    LEAD5_T1           0.269      0.028      9.497      0.000
+    LEAD6_T1           0.473      0.034     13.761      0.000
+    LEAD1_T2           0.272      0.027     10.192      0.000
+    LEAD2_T2           0.321      0.029     11.053      0.000
+    LEAD3_T2           0.189      0.028      6.635      0.000
+    LEAD4_T2           0.345      0.044      7.929      0.000
+    LEAD5_T2           0.145      0.031      4.658      0.000
+    LEAD6_T2           0.458      0.037     12.370      0.000
+    AFF1_T1            0.377      0.038     10.028      0.000
+    AFF2_T1            0.384      0.033     11.780      0.000
+    AFF3_T1            0.348      0.031     11.055      0.000
+    AFF4_T1            0.490      0.039     12.443      0.000
+    AFF5_T1            0.588      0.041     14.368      0.000
+    AFF6_T1            0.692      0.040     17.351      0.000
+    TAU1               0.902      0.028     31.928      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.806      0.050     16.164      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    LEAD1_T1           0.711      0.023     30.606      0.000
+    LEAD2_T1           0.636      0.025     25.649      0.000
+    LEAD3_T1           0.818      0.019     43.805      0.000
+    LEAD4_T1           0.633      0.038     16.838      0.000
+    LEAD5_T1           0.731      0.028     25.760      0.000
+    LEAD6_T1           0.527      0.034     15.317      0.000
+    LEAD1_T2           0.728      0.027     27.317      0.000
+    LEAD2_T2           0.679      0.029     23.415      0.000
+    LEAD3_T2           0.811      0.028     28.529      0.000
+    LEAD4_T2           0.655      0.044     15.036      0.000
+    LEAD5_T2           0.855      0.031     27.441      0.000
+    LEAD6_T2           0.542      0.037     14.648      0.000
+    AFF1_T1            0.623      0.038     16.539      0.000
+    AFF2_T1            0.616      0.033     18.913      0.000
+    AFF3_T1            0.652      0.031     20.730      0.000
+    AFF4_T1            0.510      0.039     12.934      0.000
+    AFF5_T1            0.412      0.041     10.069      0.000
+    AFF6_T1            0.308      0.040      7.728      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.098      0.028      3.462      0.001
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.194      0.050      3.892      0.000
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD3_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD2_T1         0.787       0.802       0.809       0.849       0.889       0.896       0.911
+    LEAD1_T1         0.756       0.770       0.777       0.813       0.850       0.857       0.870
+    LEAD4_T1         0.407       0.429       0.441       0.501       0.561       0.572       0.595
+    LEAD5_T1         0.617       0.640       0.652       0.714       0.776       0.788       0.811
+    LEAD6_T1         0.646       0.664       0.673       0.719       0.766       0.774       0.792
+
+ TAU2     BY
+    LEAD3_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD2_T2         0.787       0.802       0.809       0.849       0.889       0.896       0.911
+    LEAD1_T2         0.756       0.770       0.777       0.813       0.850       0.857       0.870
+    LEAD4_T2         0.407       0.429       0.441       0.501       0.561       0.572       0.595
+    LEAD5_T2         0.617       0.640       0.652       0.714       0.776       0.788       0.811
+    LEAD6_T2         0.646       0.664       0.673       0.719       0.766       0.774       0.792
+
+ M_AFF    BY
+    AFF1_T1          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    AFF2_T1          0.848       0.883       0.901       0.996       1.091       1.109       1.144
+    AFF3_T1          0.925       0.949       0.961       1.025       1.088       1.101       1.124
+    AFF4_T1          0.746       0.784       0.804       0.906       1.008       1.028       1.066
+    AFF5_T1          0.682       0.714       0.730       0.815       0.899       0.916       0.947
+    AFF6_T1          0.568       0.601       0.617       0.704       0.792       0.808       0.841
+
+ C21      BY
+    LEAD3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 BY
+    LEAD5_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD5_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_LEAD4 BY
+    LEAD4_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD4_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_AFF            0.186       0.223       0.243       0.343       0.443       0.462       0.500
+
+ C21      ON
+    TAU1            -0.263      -0.243      -0.233      -0.180      -0.126      -0.116      -0.096
+    M_AFF           -0.076      -0.028      -0.004       0.123       0.249       0.274       0.321
+    INTER           -0.367      -0.291      -0.252      -0.051       0.151       0.190       0.265
+    INTSE           -0.265      -0.208      -0.179      -0.027       0.124       0.153       0.210
+
+ TAU1     ON
+    SAMPLE          -0.142      -0.094      -0.070       0.057       0.185       0.209       0.256
+    GROUPER         -0.093      -0.034      -0.004       0.153       0.309       0.339       0.398
+    GROUPSE         -0.352      -0.294      -0.265      -0.110       0.044       0.074       0.131
+
+ C21      ON
+    SAMPLE          -0.073      -0.035      -0.016       0.084       0.184       0.203       0.241
+    GROUPER          0.039       0.080       0.101       0.212       0.323       0.345       0.386
+    GROUPSE          0.024       0.064       0.084       0.192       0.299       0.320       0.360
+
+ TAU1     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4        -0.121      -0.107      -0.100      -0.062      -0.025      -0.018      -0.004
+    M_AFF           -0.023      -0.004       0.005       0.054       0.104       0.113       0.132
+
+ IS_LEAD4 WITH
+    M_AFF           -0.066      -0.049      -0.040       0.006       0.052       0.061       0.078
+
+ Intercepts
+    LEAD1_T1         2.872       2.911       2.930       3.033       3.135       3.155       3.193
+    LEAD2_T1         2.925       2.965       2.985       3.092       3.198       3.219       3.259
+    LEAD3_T1         2.802       2.847       2.871       2.992       3.114       3.138       3.183
+    LEAD4_T1         3.573       3.601       3.616       3.690       3.765       3.780       3.808
+    LEAD5_T1         2.479       2.517       2.537       2.638       2.739       2.759       2.797
+    LEAD6_T1         2.696       2.732       2.751       2.847       2.943       2.961       2.997
+    LEAD1_T2         2.872       2.911       2.930       3.033       3.135       3.155       3.193
+    LEAD2_T2         2.925       2.965       2.985       3.092       3.198       3.219       3.259
+    LEAD3_T2         2.802       2.847       2.871       2.992       3.114       3.138       3.183
+    LEAD4_T2         3.573       3.601       3.616       3.690       3.765       3.780       3.808
+    LEAD5_T2         2.479       2.517       2.537       2.638       2.739       2.759       2.797
+    LEAD6_T2         2.696       2.732       2.751       2.847       2.943       2.961       2.997
+    AFF1_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF2_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF3_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF4_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF5_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF6_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.215      -0.185      -0.170      -0.090      -0.010       0.005       0.035
+
+ Variances
+    M_AFF            0.473       0.508       0.526       0.621       0.716       0.734       0.769
+    IS_LEAD5         0.387       0.414       0.428       0.499       0.570       0.583       0.610
+    IS_LEAD4         0.193       0.211       0.221       0.271       0.320       0.330       0.349
+
+ Residual Variances
+    LEAD1_T1         0.191       0.202       0.207       0.237       0.266       0.271       0.282
+    LEAD2_T1         0.299       0.314       0.322       0.364       0.406       0.414       0.429
+    LEAD3_T1         0.146       0.158       0.164       0.196       0.227       0.233       0.245
+    LEAD4_T1         0.205       0.225       0.234       0.287       0.339       0.349       0.368
+    LEAD5_T1         0.260       0.284       0.296       0.359       0.423       0.435       0.459
+    LEAD6_T1         0.324       0.344       0.355       0.410       0.464       0.475       0.495
+    LEAD1_T2         0.150       0.161       0.166       0.196       0.225       0.230       0.241
+    LEAD2_T2         0.205       0.221       0.228       0.269       0.310       0.318       0.334
+    LEAD3_T2         0.107       0.126       0.135       0.184       0.233       0.243       0.261
+    LEAD4_T2         0.153       0.176       0.187       0.249       0.310       0.321       0.344
+    LEAD5_T2         0.064       0.087       0.098       0.158       0.218       0.230       0.252
+    LEAD6_T2         0.262       0.282       0.293       0.346       0.399       0.410       0.430
+    AFF1_T1          0.284       0.306       0.318       0.376       0.435       0.447       0.469
+    AFF2_T1          0.302       0.321       0.331       0.384       0.436       0.446       0.465
+    AFF3_T1          0.271       0.289       0.299       0.348       0.397       0.406       0.424
+    AFF4_T1          0.391       0.414       0.427       0.490       0.554       0.566       0.590
+    AFF5_T1          0.474       0.502       0.515       0.588       0.660       0.674       0.701
+    AFF6_T1          0.574       0.602       0.616       0.692       0.767       0.781       0.810
+    TAU1             0.672       0.702       0.717       0.795       0.874       0.889       0.919
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.086       0.100       0.108       0.147       0.186       0.194       0.208
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD3_T1         0.878       0.884       0.888       0.905       0.922       0.925       0.931
+    LEAD2_T1         0.757       0.767       0.772       0.797       0.823       0.828       0.837
+    LEAD1_T1         0.808       0.816       0.821       0.843       0.866       0.871       0.879
+    LEAD4_T1         0.446       0.466       0.477       0.532       0.588       0.598       0.619
+    LEAD5_T1         0.508       0.526       0.534       0.581       0.627       0.636       0.653
+    LEAD6_T1         0.665       0.679       0.687       0.726       0.765       0.772       0.787
+
+ TAU2     BY
+    LEAD3_T2         0.860       0.870       0.875       0.901       0.927       0.932       0.941
+    LEAD2_T2         0.779       0.790       0.795       0.824       0.853       0.859       0.870
+    LEAD1_T2         0.813       0.823       0.828       0.853       0.879       0.884       0.894
+    LEAD4_T2         0.431       0.454       0.465       0.525       0.585       0.597       0.619
+    LEAD5_T2         0.536       0.554       0.563       0.609       0.655       0.664       0.681
+    LEAD6_T2         0.672       0.687       0.695       0.736       0.778       0.786       0.801
+
+ M_AFF    BY
+    AFF1_T1          0.728       0.742       0.750       0.789       0.828       0.836       0.850
+    AFF2_T1          0.732       0.744       0.751       0.785       0.819       0.826       0.838
+    AFF3_T1          0.757       0.769       0.776       0.808       0.840       0.846       0.858
+    AFF4_T1          0.643       0.660       0.669       0.714       0.759       0.768       0.785
+    AFF5_T1          0.560       0.579       0.589       0.642       0.694       0.704       0.724
+    AFF6_T1          0.463       0.485       0.496       0.555       0.614       0.626       0.648
+
+ C21      BY
+    LEAD3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 BY
+    LEAD5_T1         0.547       0.562       0.570       0.611       0.652       0.660       0.675
+    LEAD5_T2         0.605       0.622       0.631       0.676       0.722       0.730       0.747
+
+ IS_LEAD4 BY
+    LEAD4_T1         0.510       0.529       0.538       0.589       0.639       0.649       0.668
+    LEAD4_T2         0.530       0.550       0.560       0.613       0.666       0.676       0.696
+
+ TAU2     ON
+    TAU1             0.974       0.994       1.003       1.055       1.107       1.116       1.136
+    C21              0.375       0.400       0.413       0.480       0.547       0.560       0.585
+
+ TAU1     ON
+    M_AFF            0.165       0.195       0.210       0.288       0.366       0.381       0.410
+
+ C21      ON
+    TAU1            -0.549      -0.512      -0.493      -0.395      -0.297      -0.278      -0.241
+    M_AFF           -0.126      -0.042       0.001       0.226       0.452       0.495       0.579
+    INTER           -0.676      -0.537      -0.466      -0.094       0.278       0.349       0.489
+    INTSE           -0.487      -0.383      -0.329      -0.050       0.229       0.282       0.386
+
+ TAU1     ON
+    SAMPLE          -0.150      -0.100      -0.074       0.061       0.196       0.222       0.272
+    GROUPER         -0.099      -0.036      -0.004       0.163       0.330       0.362       0.424
+    GROUPSE         -0.375      -0.314      -0.282      -0.117       0.047       0.079       0.140
+
+ C21      ON
+    SAMPLE          -0.169      -0.081      -0.037       0.197       0.430       0.475       0.562
+    GROUPER          0.100       0.195       0.243       0.497       0.751       0.800       0.895
+    GROUPSE          0.057       0.151       0.199       0.449       0.699       0.747       0.841
+
+ TAU1     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_LEAD5       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_LEAD4       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4        -0.326      -0.289      -0.270      -0.170      -0.070      -0.051      -0.014
+    M_AFF           -0.040      -0.007       0.010       0.098       0.185       0.202       0.235
+
+ IS_LEAD4 WITH
+    M_AFF           -0.162      -0.120      -0.098       0.015       0.127       0.149       0.191
+
+ Intercepts
+    LEAD1_T1         3.077       3.142       3.176       3.349       3.523       3.556       3.621
+    LEAD2_T1         2.850       2.908       2.938       3.093       3.248       3.278       3.336
+    LEAD3_T1         2.635       2.695       2.725       2.883       3.041       3.071       3.130
+    LEAD4_T1         3.833       3.915       3.958       4.178       4.399       4.441       4.523
+    LEAD5_T1         2.115       2.155       2.176       2.284       2.391       2.412       2.452
+    LEAD6_T1         2.828       2.883       2.912       3.060       3.208       3.236       3.292
+    LEAD1_T2         3.237       3.318       3.359       3.575       3.791       3.832       3.913
+    LEAD2_T2         3.052       3.129       3.168       3.373       3.577       3.616       3.693
+    LEAD3_T2         2.723       2.796       2.833       3.028       3.223       3.261       3.334
+    LEAD4_T2         3.926       4.027       4.079       4.349       4.620       4.671       4.772
+    LEAD5_T2         2.290       2.347       2.376       2.527       2.677       2.706       2.763
+    LEAD6_T2         2.975       3.047       3.084       3.275       3.466       3.503       3.575
+    AFF1_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.100
+    AFF2_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF3_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF4_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF5_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    AFF6_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.499      -0.431      -0.395      -0.211      -0.027       0.008       0.077
+
+ Variances
+    M_AFF            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_LEAD5         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_LEAD4         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    LEAD1_T1         0.229       0.243       0.250       0.289       0.327       0.334       0.348
+    LEAD2_T1         0.300       0.316       0.323       0.364       0.405       0.413       0.428
+    LEAD3_T1         0.134       0.145       0.151       0.182       0.212       0.218       0.230
+    LEAD4_T1         0.271       0.294       0.305       0.367       0.429       0.441       0.464
+    LEAD5_T1         0.196       0.214       0.223       0.269       0.316       0.325       0.342
+    LEAD6_T1         0.385       0.406       0.417       0.473       0.530       0.541       0.562
+    LEAD1_T2         0.203       0.219       0.228       0.272       0.316       0.324       0.340
+    LEAD2_T2         0.246       0.264       0.273       0.321       0.368       0.378       0.395
+    LEAD3_T2         0.115       0.133       0.142       0.189       0.235       0.244       0.262
+    LEAD4_T2         0.233       0.260       0.274       0.345       0.417       0.431       0.457
+    LEAD5_T2         0.065       0.084       0.094       0.145       0.196       0.206       0.225
+    LEAD6_T2         0.363       0.385       0.397       0.458       0.519       0.530       0.553
+    AFF1_T1          0.281       0.304       0.316       0.377       0.439       0.451       0.474
+    AFF2_T1          0.300       0.320       0.330       0.384       0.437       0.448       0.468
+    AFF3_T1          0.267       0.286       0.296       0.348       0.400       0.409       0.429
+    AFF4_T1          0.389       0.413       0.426       0.490       0.555       0.568       0.592
+    AFF5_T1          0.483       0.508       0.521       0.588       0.655       0.668       0.693
+    AFF6_T1          0.589       0.614       0.626       0.692       0.757       0.770       0.795
+    TAU1             0.829       0.847       0.856       0.902       0.949       0.958       0.975
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.678       0.708       0.724       0.806       0.888       0.904       0.934
+
+
+PLOT INFORMATION
+
+The following plots are available:
+
+  Loop plots
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\socialengagement\lc_se_lead_aff_i
+
+     Beginning Time:  10:17:53
+        Ending Time:  10:17:54
+       Elapsed Time:  00:00:01
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen

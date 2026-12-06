@@ -1,0 +1,1125 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+10/28/2026  10:29 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Social engagement skills - PW
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+  DEFINE: standardize PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+            TYPE = RANDOM;
+            ALGORITHM = INTEGRATION;
+
+  MODEL:
+  TAU1 by LEAD1
+          CONV1 (a)
+          PERS1 (b)
+          EXPR1 (c);
+  TAU2 by LEAD2
+          CONV2 (a)
+          PERS2 (b)
+          EXPR2 (c);
+
+  M_PW by PW1_t1
+         PW2_t1
+         PW3_t1
+         PW4_t1
+         PW5_t1
+         PW6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by LEAD1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! define interaction
+  intER | M_PW XWITH groupER;
+  intSE | M_PW XWITH groupSE;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_PW;
+  C21 on TAU1 (gamma12);
+  C21 on sample
+         groupER (b1)
+         groupSE (b2)
+         M_PW (b3)
+         intER (b4)
+         intSE (b5);
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+
+  ! remaining intercepts are set equal across time for the same variable
+  [LEAD1 LEAD2] (k);
+  [CONV1 CONV2] (f);
+  [PERS1 PERS2] (g);
+  [EXPR1 EXPR2] (h);
+
+  ! measurement error variances
+  LEAD1 CONV1 PERS1 EXPR1;
+  LEAD2 CONV2 PERS2 EXPR2;
+
+
+  ! indicator-specific (IS) factors
+  IS_CONV by CONV1@1 CONV2@1;
+  IS_PERS by PERS1@1 PERS2@1;
+  IS_EXPR by EXPR1@1 EXPR2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_CONV@0 IS_PERS@0 IS_EXPR@0;
+
+  ! covariances
+  IS_CONV with IS_PERS IS_EXPR;
+  IS_PERS with IS_EXPR;
+  PW3_t1 with PW5_t1;
+
+  MODEL CONSTRAINT:
+          PLOT(lineCG lineER lineSE);
+          LOOP(PWVAL,-2,2,0.1);
+          lineCG = gamma02 + b3*PWVAL;
+          lineER = gamma02 + b1 + (b3+b4)*PWVAL;
+          lineSE = gamma02 + b2 + (b3+b5)*PWVAL;
+
+  PLOT:
+          TYPE = plot2;
+
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL CINT;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Social engagement skills - PW
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   14
+Number of independent variables                                  3
+Number of continuous latent variables                            9
+
+Observed dependent variables
+
+  Continuous
+   LEAD1       CONV1       PERS1       EXPR1       LEAD2       CONV2
+   PERS2       EXPR2       PW1_T1      PW2_T1      PW3_T1      PW4_T1
+   PW5_T1      PW6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_PW        C21         IS_CONV     IS_PERS
+   IS_EXPR     INTER       INTSE
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-02
+    Relative loglikelihood change                        0.100D-05
+    Derivative                                           0.100D-02
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Integration Specifications
+  Type                                                    STANDARD
+  Number of integration points                                  15
+  Dimensions of numerical integration                            1
+  Adaptive quadrature                                           ON
+Cholesky                                                       OFF
+
+Input data file(s)
+  data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns             8
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              LEAD1         CONV1         PERS1         EXPR1         LEAD2
+              ________      ________      ________      ________      ________
+ LEAD1          0.978
+ CONV1          0.978         0.978
+ PERS1          0.978         0.978         0.978
+ EXPR1          0.978         0.978         0.978         0.978
+ LEAD2          0.546         0.546         0.546         0.546         0.566
+ CONV2          0.543         0.543         0.543         0.543         0.563
+ PERS2          0.546         0.546         0.546         0.546         0.566
+ EXPR2          0.543         0.543         0.543         0.543         0.563
+ PW1_T1         0.969         0.969         0.969         0.969         0.544
+ PW2_T1         0.969         0.969         0.969         0.969         0.544
+ PW3_T1         0.969         0.969         0.969         0.969         0.544
+ PW4_T1         0.969         0.969         0.969         0.969         0.544
+ PW5_T1         0.969         0.969         0.969         0.969         0.544
+ PW6_T1         0.969         0.969         0.969         0.969         0.544
+ GROUPER        0.978         0.978         0.978         0.978         0.566
+ GROUPSE        0.978         0.978         0.978         0.978         0.566
+ SAMPLE         0.978         0.978         0.978         0.978         0.566
+
+
+           Covariance Coverage
+              CONV2         PERS2         EXPR2         PW1_T1        PW2_T1
+              ________      ________      ________      ________      ________
+ CONV2          0.563
+ PERS2          0.563         0.566
+ EXPR2          0.563         0.563         0.563
+ PW1_T1         0.541         0.544         0.541         0.972
+ PW2_T1         0.541         0.544         0.541         0.972         0.972
+ PW3_T1         0.541         0.544         0.541         0.972         0.972
+ PW4_T1         0.541         0.544         0.541         0.972         0.972
+ PW5_T1         0.541         0.544         0.541         0.972         0.972
+ PW6_T1         0.541         0.544         0.541         0.972         0.972
+ GROUPER        0.563         0.566         0.563         0.972         0.972
+ GROUPSE        0.563         0.566         0.563         0.972         0.972
+ SAMPLE         0.563         0.566         0.563         0.972         0.972
+
+
+           Covariance Coverage
+              PW3_T1        PW4_T1        PW5_T1        PW6_T1        GROUPER
+              ________      ________      ________      ________      ________
+ PW3_T1         0.972
+ PW4_T1         0.972         0.972
+ PW5_T1         0.972         0.972         0.972
+ PW6_T1         0.972         0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         0.972         1.000
+ GROUPSE        0.972         0.972         0.972         0.972         1.000
+ SAMPLE         0.972         0.972         0.972         0.972         1.000
+
+
+           Covariance Coverage
+              GROUPSE       SAMPLE
+              ________      ________
+ GROUPSE        1.000
+ SAMPLE         1.000         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              LEAD1         CONV1         PERS1         EXPR1         LEAD2
+              ________      ________      ________      ________      ________
+                3.043         3.190         3.015         3.273         3.080
+
+
+           Means
+              CONV2         PERS2         EXPR2         PW1_T1        PW2_T1
+              ________      ________      ________      ________      ________
+                3.231         3.083         3.369         0.000        -0.001
+
+
+           Means
+              PW3_T1        PW4_T1        PW5_T1        PW6_T1        GROUPER
+              ________      ________      ________      ________      ________
+                0.000        -0.001        -0.002         0.000         0.340
+
+
+           Means
+              GROUPSE       SAMPLE
+              ________      ________
+                0.400        -0.185
+
+
+           Covariances
+              LEAD1         CONV1         PERS1         EXPR1         LEAD2
+              ________      ________      ________      ________      ________
+ LEAD1          0.592
+ CONV1          0.369         0.731
+ PERS1          0.397         0.320         0.651
+ EXPR1          0.249         0.329         0.289         0.680
+ LEAD2          0.461         0.367         0.343         0.228         0.525
+ CONV2          0.317         0.594         0.269         0.286         0.363
+ PERS2          0.331         0.280         0.489         0.210         0.342
+ EXPR2          0.218         0.315         0.244         0.518         0.240
+ PW1_T1         0.359         0.199         0.245         0.095         0.329
+ PW2_T1         0.295         0.231         0.241         0.115         0.275
+ PW3_T1         0.486         0.298         0.412         0.180         0.441
+ PW4_T1         0.420         0.305         0.301         0.131         0.382
+ PW5_T1         0.345         0.230         0.253         0.057         0.303
+ PW6_T1         0.386         0.265         0.263         0.156         0.360
+ GROUPER        0.042         0.059         0.034         0.043         0.054
+ GROUPSE       -0.043        -0.062        -0.035        -0.032        -0.028
+ SAMPLE        -0.020        -0.067         0.003        -0.079        -0.009
+
+
+           Covariances
+              CONV2         PERS2         EXPR2         PW1_T1        PW2_T1
+              ________      ________      ________      ________      ________
+ CONV2          0.662
+ PERS2          0.286         0.552
+ EXPR2          0.320         0.238         0.632
+ PW1_T1         0.156         0.224         0.059         1.000
+ PW2_T1         0.171         0.238         0.091         0.606         1.000
+ PW3_T1         0.229         0.365         0.150         0.523         0.487
+ PW4_T1         0.240         0.315         0.124         0.646         0.548
+ PW5_T1         0.184         0.228         0.042         0.716         0.596
+ PW6_T1         0.241         0.265         0.102         0.462         0.395
+ GROUPER        0.057         0.030         0.045         0.029         0.033
+ GROUPSE       -0.047        -0.034        -0.026        -0.038        -0.013
+ SAMPLE        -0.052         0.014        -0.069         0.013        -0.001
+
+
+           Covariances
+              PW3_T1        PW4_T1        PW5_T1        PW6_T1        GROUPER
+              ________      ________      ________      ________      ________
+ PW3_T1         1.002
+ PW4_T1         0.625         0.999
+ PW5_T1         0.439         0.635         1.001
+ PW6_T1         0.539         0.576         0.456         1.000
+ GROUPER        0.062         0.053         0.019         0.043         0.224
+ GROUPSE       -0.058        -0.034        -0.008        -0.052        -0.136
+ SAMPLE         0.005         0.007         0.048         0.006        -0.008
+
+
+           Covariances
+              GROUPSE       SAMPLE
+              ________      ________
+ GROUPSE        0.240
+ SAMPLE         0.004         0.216
+
+
+           Correlations
+              LEAD1         CONV1         PERS1         EXPR1         LEAD2
+              ________      ________      ________      ________      ________
+ LEAD1          1.000
+ CONV1          0.561         1.000
+ PERS1          0.640         0.464         1.000
+ EXPR1          0.392         0.467         0.435         1.000
+ LEAD2          0.826         0.592         0.587         0.381         1.000
+ CONV2          0.506         0.853         0.410         0.426         0.615
+ PERS2          0.579         0.441         0.816         0.343         0.634
+ EXPR2          0.356         0.464         0.380         0.791         0.417
+ PW1_T1         0.466         0.232         0.304         0.115         0.453
+ PW2_T1         0.384         0.270         0.299         0.140         0.379
+ PW3_T1         0.631         0.348         0.510         0.218         0.608
+ PW4_T1         0.546         0.357         0.373         0.159         0.528
+ PW5_T1         0.449         0.269         0.314         0.069         0.418
+ PW6_T1         0.502         0.310         0.326         0.189         0.497
+ GROUPER        0.116         0.146         0.089         0.110         0.158
+ GROUPSE       -0.115        -0.147        -0.089        -0.079        -0.080
+ SAMPLE        -0.057        -0.169         0.008        -0.207        -0.026
+
+
+           Correlations
+              CONV2         PERS2         EXPR2         PW1_T1        PW2_T1
+              ________      ________      ________      ________      ________
+ CONV2          1.000
+ PERS2          0.472         1.000
+ EXPR2          0.494         0.402         1.000
+ PW1_T1         0.191         0.301         0.074         1.000
+ PW2_T1         0.210         0.320         0.114         0.606         1.000
+ PW3_T1         0.282         0.490         0.188         0.523         0.487
+ PW4_T1         0.295         0.424         0.156         0.646         0.548
+ PW5_T1         0.226         0.307         0.053         0.715         0.596
+ PW6_T1         0.297         0.356         0.128         0.462         0.395
+ GROUPER        0.147         0.084         0.119         0.062         0.069
+ GROUPSE       -0.119        -0.094        -0.066        -0.077        -0.027
+ SAMPLE        -0.136         0.040        -0.188         0.027        -0.003
+
+
+           Correlations
+              PW3_T1        PW4_T1        PW5_T1        PW6_T1        GROUPER
+              ________      ________      ________      ________      ________
+ PW3_T1         1.000
+ PW4_T1         0.625         1.000
+ PW5_T1         0.439         0.635         1.000
+ PW6_T1         0.539         0.576         0.456         1.000
+ GROUPER        0.131         0.111         0.040         0.090         1.000
+ GROUPSE       -0.119        -0.070        -0.017        -0.106        -0.586
+ SAMPLE         0.010         0.015         0.102         0.014        -0.038
+
+
+           Correlations
+              GROUPSE       SAMPLE
+              ________      ________
+ GROUPSE        1.000
+ SAMPLE         0.016         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -9174.308
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     LEAD1                 3.045       0.037       1.000    0.45%       2.333      2.833      3.000
+             665.000       0.595      -0.325       5.000    0.75%       3.167      3.667
+     CONV1                 3.188       0.019       1.000    0.75%       2.500      3.000      3.167
+             665.000       0.735      -0.353       5.000    2.71%       3.333      4.000
+     PERS1                 3.018       0.178       1.000    0.45%       2.333      2.833      3.000
+             665.000       0.651      -0.402       5.000    0.90%       3.167      3.833
+     EXPR1                 3.268      -0.168       1.000    0.30%       2.500      3.000      3.333
+             665.000       0.679      -0.443       5.000    1.95%       3.500      4.000
+     LEAD2                 3.072       0.061       1.167    0.78%       2.500      2.833      3.000
+             385.000       0.522      -0.119       5.000    1.04%       3.167      3.667
+     CONV2                 3.228      -0.236       1.167    1.04%       2.500      3.000      3.333
+             383.000       0.655      -0.265       5.000    1.57%       3.500      4.000
+     PERS2                 3.078       0.118       1.000    0.26%       2.500      2.833      3.000
+             385.000       0.556      -0.241       5.000    0.78%       3.167      3.667
+     EXPR2                 3.380      -0.149       1.500    1.04%       2.667      3.167      3.333
+             383.000       0.632      -0.483       5.000    2.87%       3.667      4.000
+     PW1_T1                0.000       0.623      -1.095   32.07%      -1.095     -0.295     -0.295
+             661.000       1.000      -0.366       2.903    1.36%       0.504      0.504
+     PW2_T1                0.000       0.120      -1.675   10.59%      -0.897     -0.119     -0.119
+             661.000       1.000      -0.711       2.216    2.87%      -0.119      0.659
+     PW3_T1                0.000      -0.273      -2.048    6.51%      -1.265     -0.481      0.302
+             661.000       1.000      -0.561       1.869    5.14%       0.302      1.086
+     PW4_T1                0.000      -0.002      -1.746   10.59%      -0.992     -0.239     -0.239
+             661.000       1.000      -0.659       2.020    4.84%       0.514      0.514
+     PW5_T1                0.000       0.902      -0.918   40.85%      -0.918     -0.918     -0.175
+             661.000       1.000      -0.133       2.797    1.82%      -0.175      0.568
+     PW6_T1                0.000      -0.006      -1.851    7.56%      -1.085     -0.319     -0.319
+             661.000       1.000      -0.685       1.979    5.30%       0.447      1.213
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       57
+
+Loglikelihood
+
+          H0 Value                       -8117.161
+          H0 Scaling Correction Factor      1.1632
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   16348.322
+          Bayesian (BIC)                 16606.081
+          Sample-Size Adjusted BIC       16425.099
+            (n* = (n + 2) / 24)
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD1              1.000      0.000    999.000    999.000
+    CONV1              0.889      0.070     12.651      0.000
+    PERS1              0.786      0.061     12.802      0.000
+    EXPR1              0.763      0.076      9.984      0.000
+
+ TAU2     BY
+    LEAD2              1.000      0.000    999.000    999.000
+    CONV2              0.889      0.070     12.651      0.000
+    PERS2              0.786      0.061     12.802      0.000
+    EXPR2              0.763      0.076      9.984      0.000
+
+ M_PW     BY
+    PW1_T1             1.000      0.000    999.000    999.000
+    PW2_T1             0.873      0.039     22.102      0.000
+    PW3_T1             0.978      0.056     17.314      0.000
+    PW4_T1             1.030      0.045     22.856      0.000
+    PW5_T1             1.029      0.034     30.289      0.000
+    PW6_T1             0.813      0.062     13.114      0.000
+
+ C21      BY
+    LEAD1              0.000      0.000    999.000    999.000
+
+ IS_CONV  BY
+    CONV1              1.000      0.000    999.000    999.000
+    CONV2              1.000      0.000    999.000    999.000
+
+ IS_PERS  BY
+    PERS1              1.000      0.000    999.000    999.000
+    PERS2              1.000      0.000    999.000    999.000
+
+ IS_EXPR  BY
+    EXPR1              1.000      0.000    999.000    999.000
+    EXPR2              1.000      0.000    999.000    999.000
+
+ TAU2       ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1       ON
+    M_PW               0.650      0.040     16.074      0.000
+
+ C21        ON
+    TAU1              -0.115      0.041     -2.791      0.005
+    M_PW               0.035      0.041      0.841      0.400
+    INTER             -0.031      0.052     -0.597      0.551
+    INTSE             -0.068      0.056     -1.218      0.223
+
+ TAU1       ON
+    SAMPLE            -0.171      0.049     -3.518      0.000
+    GROUPER            0.067      0.058      1.142      0.253
+    GROUPSE           -0.067      0.057     -1.181      0.237
+
+ C21        ON
+    SAMPLE             0.057      0.039      1.469      0.142
+    GROUPER            0.089      0.041      2.171      0.030
+    GROUPSE            0.067      0.043      1.535      0.125
+
+ TAU1     WITH
+    IS_CONV            0.000      0.000    999.000    999.000
+    IS_PERS            0.000      0.000    999.000    999.000
+    IS_EXPR            0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_CONV            0.000      0.000    999.000    999.000
+    IS_PERS            0.000      0.000    999.000    999.000
+    IS_EXPR            0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_CONV            0.000      0.000    999.000    999.000
+    IS_PERS            0.000      0.000    999.000    999.000
+    IS_EXPR            0.000      0.000    999.000    999.000
+
+ IS_CONV  WITH
+    IS_PERS            0.024      0.017      1.417      0.156
+    IS_EXPR            0.152      0.023      6.536      0.000
+    M_PW              -0.106      0.036     -2.925      0.003
+
+ IS_PERS  WITH
+    IS_EXPR            0.077      0.017      4.556      0.000
+    M_PW              -0.007      0.031     -0.239      0.811
+
+ IS_EXPR  WITH
+    M_PW              -0.190      0.040     -4.693      0.000
+
+ PW3_T1   WITH
+    PW5_T1            -0.183      0.021     -8.567      0.000
+
+ Intercepts
+    LEAD1              3.004      0.050     59.978      0.000
+    CONV1              3.159      0.049     64.209      0.000
+    PERS1              3.004      0.044     67.732      0.000
+    EXPR1              3.270      0.044     73.661      0.000
+    LEAD2              3.004      0.050     59.978      0.000
+    CONV2              3.159      0.049     64.209      0.000
+    PERS2              3.004      0.044     67.732      0.000
+    EXPR2              3.270      0.044     73.661      0.000
+    PW1_T1            -0.002      0.039     -0.058      0.954
+    PW2_T1            -0.002      0.039     -0.050      0.960
+    PW3_T1            -0.002      0.039     -0.057      0.955
+    PW4_T1            -0.002      0.039     -0.060      0.952
+    PW5_T1            -0.002      0.039     -0.060      0.952
+    PW6_T1            -0.002      0.039     -0.047      0.962
+    TAU1               0.000      0.000    999.000    999.000
+    C21                0.018      0.031      0.568      0.570
+
+ Variances
+    M_PW               0.619      0.053     11.634      0.000
+    IS_CONV            0.346      0.032     10.665      0.000
+    IS_PERS            0.236      0.022     10.800      0.000
+    IS_EXPR            0.447      0.034     13.097      0.000
+
+ Residual Variances
+    LEAD1              0.090      0.015      6.173      0.000
+    CONV1              0.103      0.015      6.798      0.000
+    PERS1              0.106      0.016      6.738      0.000
+    EXPR1              0.135      0.024      5.601      0.000
+    LEAD2              0.050      0.012      4.227      0.000
+    CONV2              0.052      0.014      3.797      0.000
+    PERS2              0.066      0.014      4.734      0.000
+    EXPR2              0.098      0.016      6.009      0.000
+    PW1_T1             0.380      0.028     13.434      0.000
+    PW2_T1             0.530      0.034     15.708      0.000
+    PW3_T1             0.410      0.035     11.686      0.000
+    PW4_T1             0.345      0.030     11.372      0.000
+    PW5_T1             0.346      0.031     11.216      0.000
+    PW6_T1             0.592      0.050     11.725      0.000
+    TAU1               0.238      0.024      9.858      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.060      0.011      5.300      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.582E-05
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD1              0.922      0.013     68.831      0.000
+    CONV1              0.743      0.053     13.933      0.000
+    PERS1              0.696      0.047     14.938      0.000
+    EXPR1              0.656      0.059     11.044      0.000
+
+ TAU2     BY
+    LEAD2              0.949      0.012     77.684      0.000
+    CONV2              0.744      0.054     13.827      0.000
+    PERS2              0.698      0.047     14.843      0.000
+    EXPR2              0.642      0.059     10.807      0.000
+
+ M_PW     BY
+    PW1_T1             0.787      0.020     39.407      0.000
+    PW2_T1             0.686      0.023     30.177      0.000
+    PW3_T1             0.769      0.023     32.769      0.000
+    PW4_T1             0.810      0.019     43.517      0.000
+    PW5_T1             0.809      0.019     41.870      0.000
+    PW6_T1             0.639      0.036     17.978      0.000
+
+ C21      BY
+    LEAD1              0.000      0.000    999.000    999.000
+
+ IS_CONV  BY
+    CONV1              0.689      0.029     23.412      0.000
+    CONV2              0.729      0.030     24.192      0.000
+
+ IS_PERS  BY
+    PERS1              0.603      0.027     22.529      0.000
+    PERS2              0.640      0.027     23.318      0.000
+
+ IS_EXPR  BY
+    EXPR1              0.804      0.028     29.186      0.000
+    EXPR2              0.833      0.024     34.694      0.000
+
+ TAU2       ON
+    TAU1               1.057      0.027     39.061      0.000
+    C21                0.391      0.041      9.646      0.000
+
+ TAU1       ON
+    M_PW               0.717      0.029     25.069      0.000
+
+ C21        ON
+    TAU1              -0.312      0.101     -3.093      0.002
+    M_PW               0.104      0.121      0.859      0.390
+    INTER             -0.093      0.154     -0.602      0.547
+    INTSE             -0.204      0.164     -1.241      0.215
+
+ TAU1       ON
+    SAMPLE            -0.239      0.068     -3.527      0.000
+    GROUPER            0.093      0.082      1.139      0.255
+    GROUPSE           -0.094      0.079     -1.180      0.238
+
+ C21        ON
+    SAMPLE             0.216      0.144      1.500      0.134
+    GROUPER            0.335      0.150      2.242      0.025
+    GROUPSE            0.253      0.164      1.541      0.123
+
+ TAU1     WITH
+    IS_CONV            0.000      0.000    999.000    999.000
+    IS_PERS            0.000      0.000    999.000    999.000
+    IS_EXPR            0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_CONV          999.000    999.000    999.000    999.000
+    IS_PERS          999.000    999.000    999.000    999.000
+    IS_EXPR          999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_CONV            0.000      0.000    999.000    999.000
+    IS_PERS            0.000      0.000    999.000    999.000
+    IS_EXPR            0.000      0.000    999.000    999.000
+
+ IS_CONV  WITH
+    IS_PERS            0.083      0.057      1.447      0.148
+    IS_EXPR            0.386      0.047      8.216      0.000
+    M_PW              -0.229      0.076     -2.996      0.003
+
+ IS_PERS  WITH
+    IS_EXPR            0.238      0.049      4.803      0.000
+    M_PW              -0.020      0.082     -0.239      0.811
+
+ IS_EXPR  WITH
+    M_PW              -0.361      0.068     -5.294      0.000
+
+ PW3_T1   WITH
+    PW5_T1            -0.487      0.055     -8.834      0.000
+
+ Intercepts
+    LEAD1              3.879      0.115     33.788      0.000
+    CONV1              3.697      0.107     34.400      0.000
+    PERS1              3.729      0.101     36.834      0.000
+    EXPR1              3.935      0.114     34.659      0.000
+    LEAD2              4.224      0.148     28.601      0.000
+    CONV2              3.914      0.130     30.208      0.000
+    PERS2              3.954      0.125     31.674      0.000
+    EXPR2              4.074      0.135     30.222      0.000
+    PW1_T1            -0.002      0.039     -0.058      0.954
+    PW2_T1            -0.002      0.039     -0.050      0.960
+    PW3_T1            -0.002      0.039     -0.057      0.955
+    PW4_T1            -0.002      0.039     -0.060      0.952
+    PW5_T1            -0.002      0.039     -0.060      0.953
+    PW6_T1            -0.002      0.039     -0.047      0.962
+    TAU1               0.000      0.000    999.000    999.000
+    C21                0.067      0.119      0.563      0.573
+
+ Variances
+    M_PW               1.000      0.000    999.000    999.000
+    IS_CONV            1.000      0.000    999.000    999.000
+    IS_PERS            1.000      0.000    999.000    999.000
+    IS_EXPR            1.000      0.000    999.000    999.000
+
+ Residual Variances
+    LEAD1              0.151      0.025      6.106      0.000
+    CONV1              0.142      0.021      6.813      0.000
+    PERS1              0.163      0.024      6.720      0.000
+    EXPR1              0.196      0.033      5.918      0.000
+    LEAD2              0.099      0.023      4.258      0.000
+    CONV2              0.080      0.021      3.908      0.000
+    PERS2              0.115      0.023      4.946      0.000
+    EXPR2              0.152      0.023      6.482      0.000
+    PW1_T1             0.380      0.031     12.084      0.000
+    PW2_T1             0.529      0.031     16.960      0.000
+    PW3_T1             0.409      0.036     11.344      0.000
+    PW4_T1             0.344      0.030     11.418      0.000
+    PW5_T1             0.346      0.031     11.063      0.000
+    PW6_T1             0.591      0.045     13.001      0.000
+    TAU1               0.467      0.042     11.207      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.860      0.051     16.996      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    LEAD1              0.849      0.025     34.415      0.000
+    CONV1              0.858      0.021     41.311      0.000
+    PERS1              0.837      0.024     34.497      0.000
+    EXPR1              0.804      0.033     24.279      0.000
+    LEAD2              0.901      0.023     38.842      0.000
+    CONV2              0.920      0.021     44.785      0.000
+    PERS2              0.885      0.023     38.193      0.000
+    EXPR2              0.848      0.023     36.288      0.000
+    PW1_T1             0.620      0.031     19.704      0.000
+    PW2_T1             0.471      0.031     15.088      0.000
+    PW3_T1             0.591      0.036     16.385      0.000
+    PW4_T1             0.656      0.030     21.759      0.000
+    PW5_T1             0.654      0.031     20.935      0.000
+    PW6_T1             0.409      0.045      8.989      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.533      0.042     12.794      0.000
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.140      0.051      2.777      0.005
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONV1            0.708       0.752       0.774       0.889       1.005       1.027       1.071
+    PERS1            0.628       0.666       0.685       0.786       0.887       0.906       0.944
+    EXPR1            0.566       0.613       0.638       0.763       0.889       0.913       0.960
+
+ TAU2     BY
+    LEAD2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONV2            0.708       0.752       0.774       0.889       1.005       1.027       1.071
+    PERS2            0.628       0.666       0.685       0.786       0.887       0.906       0.944
+    EXPR2            0.566       0.613       0.638       0.763       0.889       0.913       0.960
+
+ M_PW     BY
+    PW1_T1           1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    PW2_T1           0.771       0.795       0.808       0.873       0.938       0.950       0.974
+    PW3_T1           0.832       0.867       0.885       0.978       1.071       1.088       1.123
+    PW4_T1           0.914       0.942       0.956       1.030       1.104       1.119       1.146
+    PW5_T1           0.941       0.962       0.973       1.029       1.085       1.095       1.116
+    PW6_T1           0.653       0.692       0.711       0.813       0.915       0.935       0.973
+
+ C21      BY
+    LEAD1            0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONV  BY
+    CONV1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONV2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_PERS  BY
+    PERS1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    PERS2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_EXPR  BY
+    EXPR1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    EXPR2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_PW             0.546       0.571       0.584       0.650       0.717       0.730       0.754
+
+ C21      ON
+    TAU1            -0.222      -0.197      -0.184      -0.115      -0.047      -0.034      -0.009
+    M_PW            -0.072      -0.046      -0.033       0.035       0.103       0.116       0.141
+    INTER           -0.166      -0.133      -0.117      -0.031       0.055       0.071       0.103
+    INTSE           -0.213      -0.179      -0.161      -0.068       0.024       0.042       0.076
+
+ TAU1     ON
+    SAMPLE          -0.296      -0.266      -0.251      -0.171      -0.091      -0.076      -0.046
+    GROUPER         -0.084      -0.048      -0.029       0.067       0.162       0.181       0.217
+    GROUPSE         -0.213      -0.178      -0.160      -0.067       0.026       0.044       0.079
+
+ C21      ON
+    SAMPLE          -0.043      -0.019      -0.007       0.057       0.121       0.133       0.157
+    GROUPER         -0.017       0.009       0.021       0.089       0.156       0.169       0.194
+    GROUPSE         -0.045      -0.018      -0.005       0.067       0.138       0.152       0.179
+
+ TAU1     WITH
+    IS_CONV          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_PERS          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_EXPR          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_CONV          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_PERS          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_EXPR          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_CONV          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_PERS          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_EXPR          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONV  WITH
+    IS_PERS         -0.019      -0.009      -0.004       0.024       0.051       0.056       0.067
+    IS_EXPR          0.092       0.106       0.114       0.152       0.190       0.197       0.211
+    M_PW            -0.199      -0.177      -0.166      -0.106      -0.046      -0.035      -0.013
+
+ IS_PERS  WITH
+    IS_EXPR          0.034       0.044       0.049       0.077       0.105       0.110       0.121
+    M_PW            -0.088      -0.069      -0.059      -0.007       0.044       0.054       0.073
+
+ IS_EXPR  WITH
+    M_PW            -0.294      -0.269      -0.256      -0.190      -0.123      -0.111      -0.086
+
+ PW3_T1   WITH
+    PW5_T1          -0.238      -0.225      -0.218      -0.183      -0.148      -0.141      -0.128
+
+ Intercepts
+    LEAD1            2.875       2.906       2.922       3.004       3.087       3.103       3.133
+    CONV1            3.033       3.063       3.078       3.159       3.240       3.256       3.286
+    PERS1            2.890       2.917       2.931       3.004       3.077       3.091       3.118
+    EXPR1            3.155       3.183       3.197       3.270       3.343       3.357       3.384
+    LEAD2            2.875       2.906       2.922       3.004       3.087       3.103       3.133
+    CONV2            3.033       3.063       3.078       3.159       3.240       3.256       3.286
+    PERS2            2.890       2.917       2.931       3.004       3.077       3.091       3.118
+    EXPR2            3.155       3.183       3.197       3.270       3.343       3.357       3.384
+    PW1_T1          -0.102      -0.078      -0.066      -0.002       0.062       0.074       0.098
+    PW2_T1          -0.102      -0.078      -0.066      -0.002       0.062       0.074       0.098
+    PW3_T1          -0.102      -0.078      -0.066      -0.002       0.061       0.074       0.098
+    PW4_T1          -0.102      -0.078      -0.066      -0.002       0.061       0.074       0.098
+    PW5_T1          -0.102      -0.078      -0.066      -0.002       0.061       0.074       0.098
+    PW6_T1          -0.102      -0.078      -0.066      -0.002       0.062       0.074       0.098
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.062      -0.043      -0.033       0.018       0.069       0.079       0.098
+
+ Variances
+    M_PW             0.482       0.515       0.531       0.619       0.706       0.723       0.756
+    IS_CONV          0.263       0.283       0.293       0.346       0.400       0.410       0.430
+    IS_PERS          0.180       0.193       0.200       0.236       0.272       0.279       0.293
+    IS_EXPR          0.359       0.380       0.391       0.447       0.503       0.514       0.535
+
+ Residual Variances
+    LEAD1            0.053       0.062       0.066       0.090       0.114       0.119       0.128
+    CONV1            0.064       0.074       0.078       0.103       0.128       0.133       0.143
+    PERS1            0.065       0.075       0.080       0.106       0.132       0.137       0.146
+    EXPR1            0.073       0.088       0.096       0.135       0.175       0.183       0.198
+    LEAD2            0.020       0.027       0.031       0.050       0.069       0.073       0.080
+    CONV2            0.017       0.025       0.030       0.052       0.075       0.079       0.088
+    PERS2            0.030       0.039       0.043       0.066       0.089       0.094       0.102
+    EXPR2            0.056       0.066       0.071       0.098       0.124       0.129       0.139
+    PW1_T1           0.307       0.324       0.333       0.380       0.426       0.435       0.452
+    PW2_T1           0.443       0.464       0.474       0.530       0.585       0.596       0.617
+    PW3_T1           0.319       0.341       0.352       0.410       0.467       0.478       0.500
+    PW4_T1           0.267       0.285       0.295       0.345       0.395       0.404       0.423
+    PW5_T1           0.267       0.286       0.295       0.346       0.397       0.407       0.426
+    PW6_T1           0.462       0.493       0.509       0.592       0.675       0.691       0.722
+    TAU1             0.176       0.191       0.198       0.238       0.278       0.285       0.300
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.031       0.038       0.041       0.060       0.079       0.082       0.089
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD1            0.887       0.895       0.900       0.922       0.944       0.948       0.956
+    CONV1            0.606       0.638       0.655       0.743       0.831       0.847       0.880
+    PERS1            0.576       0.605       0.620       0.696       0.773       0.788       0.816
+    EXPR1            0.503       0.539       0.558       0.656       0.753       0.772       0.809
+
+ TAU2     BY
+    LEAD2            0.918       0.925       0.929       0.949       0.969       0.973       0.981
+    CONV2            0.605       0.639       0.655       0.744       0.832       0.849       0.883
+    PERS2            0.577       0.606       0.621       0.698       0.776       0.791       0.820
+    EXPR2            0.489       0.526       0.544       0.642       0.740       0.759       0.795
+
+ M_PW     BY
+    PW1_T1           0.736       0.748       0.754       0.787       0.820       0.826       0.839
+    PW2_T1           0.628       0.642       0.649       0.686       0.724       0.731       0.745
+    PW3_T1           0.708       0.723       0.730       0.769       0.807       0.815       0.829
+    PW4_T1           0.762       0.773       0.779       0.810       0.840       0.846       0.858
+    PW5_T1           0.759       0.771       0.777       0.809       0.841       0.847       0.859
+    PW6_T1           0.548       0.570       0.581       0.639       0.698       0.709       0.731
+
+ C21      BY
+    LEAD1            0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONV  BY
+    CONV1            0.613       0.631       0.640       0.689       0.737       0.746       0.765
+    CONV2            0.652       0.670       0.680       0.729       0.779       0.788       0.807
+
+ IS_PERS  BY
+    PERS1            0.534       0.551       0.559       0.603       0.647       0.656       0.672
+    PERS2            0.569       0.586       0.595       0.640       0.685       0.694       0.710
+
+ IS_EXPR  BY
+    EXPR1            0.733       0.750       0.759       0.804       0.850       0.858       0.875
+    EXPR2            0.771       0.786       0.793       0.833       0.872       0.880       0.895
+
+ TAU2     ON
+    TAU1             0.987       1.004       1.013       1.057       1.102       1.110       1.127
+    C21              0.287       0.312       0.325       0.391       0.458       0.471       0.496
+
+ TAU1     ON
+    M_PW             0.643       0.661       0.670       0.717       0.764       0.773       0.790
+
+ C21      ON
+    TAU1            -0.572      -0.509      -0.478      -0.312      -0.146      -0.114      -0.052
+    M_PW            -0.207      -0.133      -0.095       0.104       0.302       0.340       0.414
+    INTER           -0.490      -0.395      -0.346      -0.093       0.161       0.209       0.304
+    INTSE           -0.627      -0.526      -0.474      -0.204       0.066       0.118       0.219
+
+ TAU1     ON
+    SAMPLE          -0.414      -0.372      -0.351      -0.239      -0.128      -0.106      -0.065
+    GROUPER         -0.118      -0.067      -0.041       0.093       0.228       0.254       0.304
+    GROUPSE         -0.298      -0.249      -0.224      -0.094       0.037       0.062       0.111
+
+ C21      ON
+    SAMPLE          -0.155      -0.066      -0.021       0.216       0.453       0.499       0.587
+    GROUPER         -0.050       0.042       0.089       0.335       0.581       0.628       0.720
+    GROUPSE         -0.170      -0.069      -0.017       0.253       0.522       0.574       0.675
+
+ TAU1     WITH
+    IS_CONV          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_PERS          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_EXPR          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_CONV        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_PERS        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_EXPR        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_CONV          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_PERS          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_EXPR          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_CONV  WITH
+    IS_PERS         -0.064      -0.029      -0.011       0.083       0.176       0.194       0.229
+    IS_EXPR          0.265       0.294       0.308       0.386       0.463       0.478       0.506
+    M_PW            -0.426      -0.379      -0.354      -0.229      -0.103      -0.079      -0.032
+
+ IS_PERS  WITH
+    IS_EXPR          0.110       0.141       0.156       0.238       0.319       0.335       0.365
+    M_PW            -0.230      -0.180      -0.154      -0.020       0.115       0.141       0.191
+
+ IS_EXPR  WITH
+    M_PW            -0.537      -0.495      -0.473      -0.361      -0.249      -0.227      -0.185
+
+ PW3_T1   WITH
+    PW5_T1          -0.629      -0.595      -0.577      -0.487      -0.396      -0.379      -0.345
+
+ Intercepts
+    LEAD1            3.584       3.654       3.690       3.879       4.068       4.104       4.175
+    CONV1            3.420       3.486       3.520       3.697       3.874       3.908       3.974
+    PERS1            3.468       3.530       3.562       3.729       3.895       3.927       3.989
+    EXPR1            3.643       3.713       3.748       3.935       4.122       4.158       4.228
+    LEAD2            3.844       3.935       3.981       4.224       4.467       4.514       4.605
+    CONV2            3.580       3.660       3.701       3.914       4.127       4.168       4.248
+    PERS2            3.632       3.709       3.749       3.954       4.159       4.199       4.275
+    EXPR2            3.727       3.810       3.852       4.074       4.296       4.338       4.421
+    PW1_T1          -0.102      -0.078      -0.066      -0.002       0.062       0.074       0.098
+    PW2_T1          -0.102      -0.078      -0.066      -0.002       0.062       0.074       0.098
+    PW3_T1          -0.102      -0.078      -0.066      -0.002       0.061       0.074       0.097
+    PW4_T1          -0.102      -0.078      -0.066      -0.002       0.061       0.074       0.097
+    PW5_T1          -0.102      -0.078      -0.066      -0.002       0.061       0.074       0.098
+    PW6_T1          -0.102      -0.078      -0.066      -0.002       0.062       0.074       0.098
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.238      -0.166      -0.128       0.067       0.262       0.299       0.372
+
+ Variances
+    M_PW             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_CONV          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_PERS          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_EXPR          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    LEAD1            0.087       0.102       0.110       0.151       0.191       0.199       0.214
+    CONV1            0.088       0.101       0.107       0.142       0.176       0.182       0.195
+    PERS1            0.101       0.115       0.123       0.163       0.203       0.211       0.226
+    EXPR1            0.111       0.131       0.142       0.196       0.250       0.261       0.281
+    LEAD2            0.039       0.053       0.061       0.099       0.137       0.144       0.159
+    CONV2            0.027       0.040       0.046       0.080       0.114       0.121       0.133
+    PERS2            0.055       0.069       0.077       0.115       0.153       0.160       0.174
+    EXPR2            0.091       0.106       0.113       0.152       0.190       0.197       0.212
+    PW1_T1           0.299       0.318       0.328       0.380       0.432       0.442       0.461
+    PW2_T1           0.449       0.468       0.478       0.529       0.581       0.590       0.610
+    PW3_T1           0.316       0.338       0.350       0.409       0.468       0.480       0.502
+    PW4_T1           0.267       0.285       0.295       0.344       0.394       0.403       0.422
+    PW5_T1           0.265       0.284       0.294       0.346       0.397       0.407       0.426
+    PW6_T1           0.474       0.502       0.516       0.591       0.666       0.680       0.708
+    TAU1             0.360       0.385       0.398       0.467       0.535       0.549       0.574
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.729       0.760       0.776       0.860       0.943       0.959       0.990
+
+
+PLOT INFORMATION
+
+The following plots are available:
+
+  Loop plots
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\socialengagement\lc_se_skills_pw_
+
+     Beginning Time:  10:29:42
+        Ending Time:  10:29:43
+       Elapsed Time:  00:00:01
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen

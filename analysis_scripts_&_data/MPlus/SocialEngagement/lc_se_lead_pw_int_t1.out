@@ -1,0 +1,1209 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+10/29/2026  10:34 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Leadership skill - PW
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+  DEFINE: standardize PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+            TYPE = RANDOM;
+            ALGORITHM = INTEGRATION;
+
+  MODEL:
+  TAU1 by lead3_t1
+          lead2_t1 (a)
+          lead1_t1 (b)
+          lead4_t1 (c)
+          lead5_t1 (d)
+          lead6_t1 (e);
+  TAU2 by lead3_t2
+          lead2_t2 (a)
+          lead1_t2 (b)
+          lead4_t2 (c)
+          lead5_t2 (d)
+          lead6_t2 (e);
+
+  M_PW by PW1_t1
+         PW2_t1
+         PW3_t1
+         PW4_t1
+         PW5_t1
+         PW6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by lead3_t1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! define interaction
+  intER | M_PW XWITH groupER;
+  intSE | M_PW XWITH groupSE;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_PW;
+  C21 on TAU1 (gamma12);
+  C21 on sample
+         groupER (b1)
+         groupSE (b2)
+         M_PW (b3)
+         intER (b4)
+         intSE (b5);
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+
+  ! intercepts are set equal across time for the same variable
+  [lead3_t1 lead3_t2] (k);
+  [lead2_t1 lead2_t2] (f);
+  [lead1_t1 lead1_t2] (g);
+  [lead4_t1 lead4_t2] (h);
+  [lead5_t1 lead5_t2] (i);
+  [lead6_t1 lead6_t2] (j);
+
+  ! measurement error variances
+  lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1;
+  lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2;
+
+
+  ! indicator-specific (IS) factors
+  IS_LEAD5 by lead5_t1@1 lead5_t2@1;
+  IS_LEAD4 by lead4_t1@1 lead4_t2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_LEAD5@0 IS_LEAD4@0;
+
+  ! covariances
+  IS_LEAD5 with IS_LEAD4;
+  PW3_t1 with PW5_t1;
+
+
+  MODEL CONSTRAINT:
+          PLOT(lineCG lineER lineSE);
+          LOOP(VAL,-2,2,0.1);
+          lineCG = gamma02 + b3*VAL;
+          lineER = gamma02 + b1 + (b3+b4)*VAL;
+          lineSE = gamma02 + b2 + (b3+b5)*VAL;
+
+  PLOT:
+          TYPE = plot2;
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Leadership skill - PW
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   18
+Number of independent variables                                  3
+Number of continuous latent variables                            8
+
+Observed dependent variables
+
+  Continuous
+   LEAD1_T1    LEAD2_T1    LEAD3_T1    LEAD4_T1    LEAD5_T1    LEAD6_T1
+   LEAD1_T2    LEAD2_T2    LEAD3_T2    LEAD4_T2    LEAD5_T2    LEAD6_T2
+   PW1_T1      PW2_T1      PW3_T1      PW4_T1      PW5_T1      PW6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_PW        C21         IS_LEAD5    IS_LEAD4
+   INTER       INTSE
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-02
+    Relative loglikelihood change                        0.100D-05
+    Derivative                                           0.100D-02
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Integration Specifications
+  Type                                                    STANDARD
+  Number of integration points                                  15
+  Dimensions of numerical integration                            1
+  Adaptive quadrature                                           ON
+Cholesky                                                       OFF
+
+Input data file(s)
+  data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns            11
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       0.978
+ LEAD2_T1       0.978         0.978
+ LEAD3_T1       0.978         0.978         0.978
+ LEAD4_T1       0.978         0.978         0.978         0.978
+ LEAD5_T1       0.978         0.978         0.978         0.978         0.978
+ LEAD6_T1       0.978         0.978         0.978         0.978         0.978
+ LEAD1_T2       0.546         0.546         0.546         0.546         0.546
+ LEAD2_T2       0.538         0.538         0.538         0.538         0.538
+ LEAD3_T2       0.534         0.534         0.534         0.534         0.534
+ LEAD4_T2       0.534         0.534         0.534         0.534         0.534
+ LEAD5_T2       0.531         0.531         0.531         0.531         0.531
+ LEAD6_T2       0.529         0.529         0.529         0.529         0.529
+ PW1_T1         0.969         0.969         0.969         0.969         0.969
+ PW2_T1         0.969         0.969         0.969         0.969         0.969
+ PW3_T1         0.969         0.969         0.969         0.969         0.969
+ PW4_T1         0.969         0.969         0.969         0.969         0.969
+ PW5_T1         0.969         0.969         0.969         0.969         0.969
+ PW6_T1         0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       0.978
+ LEAD1_T2       0.546         0.566
+ LEAD2_T2       0.538         0.559         0.559
+ LEAD3_T2       0.534         0.554         0.554         0.554
+ LEAD4_T2       0.534         0.554         0.554         0.554         0.554
+ LEAD5_T2       0.531         0.551         0.551         0.551         0.551
+ LEAD6_T2       0.529         0.550         0.550         0.550         0.550
+ PW1_T1         0.969         0.544         0.537         0.532         0.532
+ PW2_T1         0.969         0.544         0.537         0.532         0.532
+ PW3_T1         0.969         0.544         0.537         0.532         0.532
+ PW4_T1         0.969         0.544         0.537         0.532         0.532
+ PW5_T1         0.969         0.544         0.537         0.532         0.532
+ PW6_T1         0.969         0.544         0.537         0.532         0.532
+ GROUPER        0.978         0.566         0.559         0.554         0.554
+ GROUPSE        0.978         0.566         0.559         0.554         0.554
+ SAMPLE         0.978         0.566         0.559         0.554         0.554
+
+
+           Covariance Coverage
+              LEAD5_T2      LEAD6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       0.551
+ LEAD6_T2       0.550         0.550
+ PW1_T1         0.529         0.528         0.972
+ PW2_T1         0.529         0.528         0.972         0.972
+ PW3_T1         0.529         0.528         0.972         0.972         0.972
+ PW4_T1         0.529         0.528         0.972         0.972         0.972
+ PW5_T1         0.529         0.528         0.972         0.972         0.972
+ PW6_T1         0.529         0.528         0.972         0.972         0.972
+ GROUPER        0.551         0.550         0.972         0.972         0.972
+ GROUPSE        0.551         0.550         0.972         0.972         0.972
+ SAMPLE         0.551         0.550         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ PW4_T1         0.972
+ PW5_T1         0.972         0.972
+ PW6_T1         0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         1.000
+ GROUPSE        0.972         0.972         0.972         1.000         1.000
+ SAMPLE         0.972         0.972         0.972         1.000         1.000
+
+
+           Covariance Coverage
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+                3.028         3.083         3.006         3.680         2.634
+
+
+           Means
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+                2.828         3.067         3.141         3.006         3.733
+
+
+           Means
+              LEAD5_T2      LEAD6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+                2.650         2.904         0.001         0.002         0.003
+
+
+           Means
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+                0.002        -0.001         0.003         0.340         0.400
+
+
+           Means
+              SAMPLE
+              ________
+               -0.185
+
+
+           Covariances
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       0.815
+ LEAD2_T1       0.587         0.962
+ LEAD3_T1       0.720         0.743         1.088
+ LEAD4_T1       0.366         0.384         0.435         0.780
+ LEAD5_T1       0.561         0.515         0.666         0.275         1.358
+ LEAD6_T1       0.501         0.501         0.625         0.300         0.527
+ LEAD1_T2       0.510         0.479         0.607         0.291         0.502
+ LEAD2_T2       0.480         0.570         0.639         0.352         0.462
+ LEAD3_T2       0.570         0.584         0.766         0.353         0.551
+ LEAD4_T2       0.298         0.302         0.349         0.453         0.228
+ LEAD5_T2       0.437         0.432         0.505         0.158         0.889
+ LEAD6_T2       0.472         0.449         0.551         0.253         0.375
+ PW1_T1         0.363         0.373         0.442         0.205         0.402
+ PW2_T1         0.286         0.280         0.364         0.164         0.352
+ PW3_T1         0.487         0.530         0.654         0.252         0.485
+ PW4_T1         0.440         0.420         0.548         0.260         0.439
+ PW5_T1         0.329         0.361         0.439         0.229         0.364
+ PW6_T1         0.393         0.408         0.529         0.226         0.410
+ GROUPER        0.054         0.047         0.063         0.007         0.051
+ GROUPSE       -0.062        -0.044        -0.057        -0.003        -0.051
+ SAMPLE        -0.019         0.003        -0.015        -0.007        -0.060
+
+
+           Covariances
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       0.862
+ LEAD1_T2       0.493         0.726
+ LEAD2_T2       0.513         0.579         0.878
+ LEAD3_T2       0.515         0.639         0.695         0.957
+ LEAD4_T2       0.287         0.293         0.404         0.385         0.716
+ LEAD5_T2       0.405         0.473         0.458         0.543         0.213
+ LEAD6_T2       0.550         0.467         0.492         0.560         0.269
+ PW1_T1         0.365         0.356         0.346         0.423         0.182
+ PW2_T1         0.334         0.325         0.291         0.351         0.106
+ PW3_T1         0.504         0.472         0.516         0.596         0.219
+ PW4_T1         0.416         0.414         0.422         0.545         0.189
+ PW5_T1         0.352         0.320         0.329         0.418         0.183
+ PW6_T1         0.352         0.408         0.419         0.520         0.106
+ GROUPER        0.032         0.063         0.062         0.070         0.030
+ GROUPSE       -0.044        -0.025        -0.017        -0.025        -0.004
+ SAMPLE        -0.025        -0.029         0.008         0.003        -0.005
+
+
+           Covariances
+              LEAD5_T2      LEAD6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       1.047
+ LEAD6_T2       0.391         0.767
+ PW1_T1         0.318         0.348         1.000
+ PW2_T1         0.265         0.285         0.606         1.001
+ PW3_T1         0.387         0.448         0.523         0.488         1.000
+ PW4_T1         0.351         0.389         0.647         0.549         0.625
+ PW5_T1         0.230         0.339         0.716         0.597         0.439
+ PW6_T1         0.335         0.374         0.462         0.396         0.539
+ GROUPER        0.059         0.048         0.030         0.033         0.062
+ GROUPSE       -0.048        -0.042        -0.039        -0.015        -0.059
+ SAMPLE        -0.028        -0.006         0.012        -0.001         0.004
+
+
+           Covariances
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ PW4_T1         1.000
+ PW5_T1         0.636         1.001
+ PW6_T1         0.577         0.457         1.000
+ GROUPER        0.053         0.019         0.043         0.224
+ GROUPSE       -0.036        -0.010        -0.053        -0.136         0.240
+ SAMPLE         0.007         0.048         0.006        -0.008         0.004
+
+
+           Covariances
+              SAMPLE
+              ________
+ SAMPLE         0.216
+
+
+           Correlations
+              LEAD1_T1      LEAD2_T1      LEAD3_T1      LEAD4_T1      LEAD5_T1
+              ________      ________      ________      ________      ________
+ LEAD1_T1       1.000
+ LEAD2_T1       0.663         1.000
+ LEAD3_T1       0.765         0.726         1.000
+ LEAD4_T1       0.459         0.444         0.472         1.000
+ LEAD5_T1       0.534         0.451         0.548         0.268         1.000
+ LEAD6_T1       0.598         0.550         0.645         0.366         0.487
+ LEAD1_T2       0.663         0.573         0.683         0.387         0.506
+ LEAD2_T2       0.567         0.620         0.654         0.426         0.423
+ LEAD3_T2       0.645         0.608         0.750         0.409         0.483
+ LEAD4_T2       0.390         0.363         0.395         0.606         0.231
+ LEAD5_T2       0.473         0.431         0.473         0.175         0.745
+ LEAD6_T2       0.597         0.522         0.604         0.327         0.368
+ PW1_T1         0.403         0.380         0.424         0.232         0.345
+ PW2_T1         0.316         0.285         0.348         0.186         0.302
+ PW3_T1         0.540         0.540         0.626         0.285         0.416
+ PW4_T1         0.488         0.428         0.526         0.294         0.377
+ PW5_T1         0.364         0.368         0.421         0.260         0.312
+ PW6_T1         0.435         0.416         0.507         0.255         0.352
+ GROUPER        0.126         0.100         0.127         0.016         0.093
+ GROUPSE       -0.140        -0.091        -0.111        -0.007        -0.090
+ SAMPLE        -0.046         0.007        -0.031        -0.016        -0.110
+
+
+           Correlations
+              LEAD6_T1      LEAD1_T2      LEAD2_T2      LEAD3_T2      LEAD4_T2
+              ________      ________      ________      ________      ________
+ LEAD6_T1       1.000
+ LEAD1_T2       0.623         1.000
+ LEAD2_T2       0.590         0.726         1.000
+ LEAD3_T2       0.567         0.767         0.758         1.000
+ LEAD4_T2       0.365         0.406         0.509         0.465         1.000
+ LEAD5_T2       0.426         0.543         0.478         0.542         0.246
+ LEAD6_T2       0.676         0.626         0.600         0.653         0.363
+ PW1_T1         0.393         0.418         0.369         0.433         0.215
+ PW2_T1         0.359         0.382         0.311         0.358         0.126
+ PW3_T1         0.543         0.554         0.550         0.609         0.259
+ PW4_T1         0.448         0.486         0.451         0.557         0.223
+ PW5_T1         0.379         0.375         0.351         0.427         0.216
+ PW6_T1         0.379         0.479         0.447         0.531         0.125
+ GROUPER        0.072         0.155         0.139         0.152         0.074
+ GROUPSE       -0.096        -0.059        -0.037        -0.053        -0.010
+ SAMPLE        -0.059        -0.072         0.018         0.007        -0.012
+
+
+           Correlations
+              LEAD5_T2      LEAD6_T2      PW1_T1        PW2_T1        PW3_T1
+              ________      ________      ________      ________      ________
+ LEAD5_T2       1.000
+ LEAD6_T2       0.436         1.000
+ PW1_T1         0.310         0.398         1.000
+ PW2_T1         0.259         0.326         0.606         1.000
+ PW3_T1         0.378         0.512         0.523         0.488         1.000
+ PW4_T1         0.343         0.444         0.647         0.548         0.625
+ PW5_T1         0.225         0.387         0.715         0.596         0.439
+ PW6_T1         0.327         0.427         0.462         0.395         0.539
+ GROUPER        0.122         0.117         0.064         0.070         0.131
+ GROUPSE       -0.095        -0.099        -0.079        -0.030        -0.121
+ SAMPLE        -0.060        -0.014         0.027        -0.003         0.010
+
+
+           Correlations
+              PW4_T1        PW5_T1        PW6_T1        GROUPER       GROUPSE
+              ________      ________      ________      ________      ________
+ PW4_T1         1.000
+ PW5_T1         0.636         1.000
+ PW6_T1         0.577         0.456         1.000
+ GROUPER        0.112         0.041         0.091         1.000
+ GROUPSE       -0.073        -0.020        -0.109        -0.586         1.000
+ SAMPLE         0.016         0.103         0.013        -0.038         0.016
+
+
+           Correlations
+              SAMPLE
+              ________
+ SAMPLE         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -12090.332
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     LEAD1_T1              3.030      -0.071       1.000    3.91%       2.000      3.000      3.000
+             665.000       0.820      -0.408       5.000    3.76%       3.000      4.000
+     LEAD2_T1              3.086       0.037       1.000    3.76%       2.000      3.000      3.000
+             665.000       0.966      -0.622       5.000    7.07%       3.000      4.000
+     LEAD3_T1              3.009      -0.034       1.000    7.07%       2.000      3.000      3.000
+             665.000       1.095      -0.700       5.000    6.77%       3.000      4.000
+     LEAD4_T1              3.684      -0.502       1.000    1.35%       3.000      4.000      4.000
+             665.000       0.781       0.105       5.000   16.24%       4.000      4.000
+     LEAD5_T1              2.632       0.241       1.000   19.25%       2.000      2.000      3.000
+             665.000       1.361      -0.868       5.000    5.86%       3.000      4.000
+     LEAD6_T1              2.830       0.197       1.000    5.71%       2.000      3.000      3.000
+             665.000       0.866      -0.347       5.000    3.76%       3.000      4.000
+     LEAD1_T2              3.055      -0.052       1.000    2.60%       2.000      3.000      3.000
+             385.000       0.717      -0.274       5.000    3.12%       3.000      4.000
+     LEAD2_T2              3.118       0.010       1.000    3.68%       2.000      3.000      3.000
+             380.000       0.883      -0.291       5.000    7.11%       3.000      4.000
+     LEAD3_T2              2.987      -0.008       1.000    6.10%       2.000      3.000      3.000
+             377.000       0.952      -0.406       5.000    5.57%       3.000      4.000
+     LEAD4_T2              3.698      -0.341       1.000    0.53%       3.000      4.000      4.000
+             377.000       0.710      -0.160       5.000   15.92%       4.000      4.000
+     LEAD5_T2              2.688       0.163       1.000   12.27%       2.000      2.000      3.000
+             375.000       1.031      -0.505       5.000    3.73%       3.000      4.000
+     LEAD6_T2              2.888       0.268       1.000    2.67%       2.000      3.000      3.000
+             374.000       0.757      -0.389       5.000    3.21%       3.000      4.000
+     PW1_T1                0.000       0.623      -1.095   32.07%      -1.095     -0.295     -0.295
+             661.000       1.000      -0.366       2.903    1.36%       0.504      0.504
+     PW2_T1                0.000       0.120      -1.675   10.59%      -0.897     -0.119     -0.119
+             661.000       1.000      -0.711       2.216    2.87%      -0.119      0.659
+     PW3_T1                0.000      -0.273      -2.048    6.51%      -1.265     -0.481      0.302
+             661.000       1.000      -0.561       1.869    5.14%       0.302      1.086
+     PW4_T1                0.000      -0.002      -1.746   10.59%      -0.992     -0.239     -0.239
+             661.000       1.000      -0.659       2.020    4.84%       0.514      0.514
+     PW5_T1                0.000       0.902      -0.918   40.85%      -0.918     -0.918     -0.175
+             661.000       1.000      -0.133       2.797    1.82%      -0.175      0.568
+     PW6_T1                0.000      -0.006      -1.851    7.56%      -1.085     -0.319     -0.319
+             661.000       1.000      -0.685       1.979    5.30%       0.447      1.213
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       61
+
+Loglikelihood
+
+          H0 Value                      -11106.360
+          H0 Scaling Correction Factor      1.1334
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   22334.719
+          Bayesian (BIC)                 22610.567
+          Sample-Size Adjusted BIC       22416.885
+            (n* = (n + 2) / 24)
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD3_T1           1.000      0.000    999.000    999.000
+    LEAD2_T1           0.849      0.024     35.821      0.000
+    LEAD1_T1           0.811      0.022     37.176      0.000
+    LEAD4_T1           0.575      0.048     12.031      0.000
+    LEAD5_T1           0.736      0.053     13.905      0.000
+    LEAD6_T1           0.722      0.028     25.946      0.000
+
+ TAU2     BY
+    LEAD3_T2           1.000      0.000    999.000    999.000
+    LEAD2_T2           0.849      0.024     35.821      0.000
+    LEAD1_T2           0.811      0.022     37.176      0.000
+    LEAD4_T2           0.575      0.048     12.031      0.000
+    LEAD5_T2           0.736      0.053     13.905      0.000
+    LEAD6_T2           0.722      0.028     25.946      0.000
+
+ M_PW     BY
+    PW1_T1             1.000      0.000    999.000    999.000
+    PW2_T1             0.874      0.040     21.968      0.000
+    PW3_T1             0.983      0.057     17.278      0.000
+    PW4_T1             1.037      0.046     22.562      0.000
+    PW5_T1             1.023      0.034     30.147      0.000
+    PW6_T1             0.822      0.063     13.133      0.000
+
+ C21      BY
+    LEAD3_T1           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 BY
+    LEAD5_T1           1.000      0.000    999.000    999.000
+    LEAD5_T2           1.000      0.000    999.000    999.000
+
+ IS_LEAD4 BY
+    LEAD4_T1           1.000      0.000    999.000    999.000
+    LEAD4_T2           1.000      0.000    999.000    999.000
+
+ TAU2       ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1       ON
+    M_PW               0.843      0.054     15.685      0.000
+
+ C21        ON
+    TAU1              -0.231      0.046     -5.027      0.000
+    M_PW               0.187      0.063      2.994      0.003
+    INTER             -0.010      0.076     -0.128      0.898
+    INTSE             -0.164      0.074     -2.218      0.027
+
+ TAU1       ON
+    SAMPLE            -0.151      0.063     -2.401      0.016
+    GROUPER            0.055      0.076      0.724      0.469
+    GROUPSE           -0.098      0.073     -1.339      0.180
+
+ C21        ON
+    SAMPLE             0.035      0.059      0.591      0.554
+    GROUPER            0.215      0.062      3.487      0.000
+    GROUPSE            0.167      0.064      2.613      0.009
+
+ TAU1     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4          -0.064      0.023     -2.785      0.005
+    M_PW               0.004      0.041      0.087      0.931
+
+ IS_LEAD4 WITH
+    M_PW              -0.076      0.032     -2.367      0.018
+
+ PW3_T1   WITH
+    PW5_T1            -0.180      0.021     -8.420      0.000
+
+ Intercepts
+    LEAD1_T1           3.026      0.054     56.349      0.000
+    LEAD2_T1           3.084      0.056     54.719      0.000
+    LEAD3_T1           2.984      0.064     46.866      0.000
+    LEAD4_T1           3.685      0.044     83.404      0.000
+    LEAD5_T1           2.631      0.056     46.890      0.000
+    LEAD6_T1           2.840      0.052     54.548      0.000
+    LEAD1_T2           3.026      0.054     56.349      0.000
+    LEAD2_T2           3.084      0.056     54.719      0.000
+    LEAD3_T2           2.984      0.064     46.866      0.000
+    LEAD4_T2           3.685      0.044     83.404      0.000
+    LEAD5_T2           2.631      0.056     46.890      0.000
+    LEAD6_T2           2.840      0.052     54.548      0.000
+    PW1_T1             0.000      0.039      0.007      0.994
+    PW2_T1             0.000      0.039      0.006      0.995
+    PW3_T1             0.000      0.039      0.007      0.994
+    PW4_T1             0.000      0.039      0.007      0.994
+    PW5_T1             0.000      0.039      0.007      0.994
+    PW6_T1             0.000      0.039      0.006      0.995
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.095      0.048     -1.988      0.047
+
+ Variances
+    M_PW               0.614      0.053     11.562      0.000
+    IS_LEAD5           0.498      0.043     11.591      0.000
+    IS_LEAD4           0.277      0.031      9.002      0.000
+
+ Residual Variances
+    LEAD1_T1           0.242      0.018     13.625      0.000
+    LEAD2_T1           0.366      0.025     14.575      0.000
+    LEAD3_T1           0.196      0.019     10.351      0.000
+    LEAD4_T1           0.286      0.032      9.044      0.000
+    LEAD5_T1           0.350      0.038      9.236      0.000
+    LEAD6_T1           0.405      0.033     12.444      0.000
+    LEAD1_T2           0.196      0.018     11.018      0.000
+    LEAD2_T2           0.268      0.025     10.906      0.000
+    LEAD3_T2           0.183      0.030      6.105      0.000
+    LEAD4_T2           0.241      0.037      6.543      0.000
+    LEAD5_T2           0.164      0.035      4.664      0.000
+    LEAD6_T2           0.345      0.032     10.715      0.000
+    PW1_T1             0.382      0.028     13.432      0.000
+    PW2_T1             0.530      0.034     15.618      0.000
+    PW3_T1             0.406      0.035     11.598      0.000
+    PW4_T1             0.339      0.031     10.986      0.000
+    PW5_T1             0.357      0.031     11.404      0.000
+    PW6_T1             0.584      0.050     11.592      0.000
+    TAU1               0.432      0.035     12.482      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.139      0.023      6.063      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.166E-04
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    LEAD3_T1           0.904      0.010     88.898      0.000
+    LEAD2_T1           0.796      0.015     51.995      0.000
+    LEAD1_T1           0.839      0.014     60.459      0.000
+    LEAD4_T1           0.610      0.046     13.373      0.000
+    LEAD5_T1           0.598      0.042     14.400      0.000
+    LEAD6_T1           0.728      0.023     31.372      0.000
+
+ TAU2     BY
+    LEAD3_T2           0.899      0.016     55.155      0.000
+    LEAD2_T2           0.821      0.018     46.573      0.000
+    LEAD1_T2           0.849      0.016     53.864      0.000
+    LEAD4_T2           0.601      0.049     12.200      0.000
+    LEAD5_T2           0.621      0.042     14.770      0.000
+    LEAD6_T2           0.734      0.025     29.505      0.000
+
+ M_PW     BY
+    PW1_T1             0.785      0.020     38.831      0.000
+    PW2_T1             0.685      0.023     29.885      0.000
+    PW3_T1             0.770      0.023     32.967      0.000
+    PW4_T1             0.813      0.019     42.956      0.000
+    PW5_T1             0.802      0.020     40.254      0.000
+    PW6_T1             0.644      0.035     18.222      0.000
+
+ C21      BY
+    LEAD3_T1           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 BY
+    LEAD5_T1           0.612      0.025     24.598      0.000
+    LEAD5_T2           0.678      0.027     24.808      0.000
+
+ IS_LEAD4 BY
+    LEAD4_T1           0.596      0.031     19.460      0.000
+    LEAD4_T2           0.626      0.033     19.037      0.000
+
+ TAU2       ON
+    TAU1               1.067      0.032     33.753      0.000
+    C21                0.480      0.040     11.883      0.000
+
+ TAU1       ON
+    M_PW               0.705      0.027     26.265      0.000
+
+ C21        ON
+    TAU1              -0.513      0.085     -6.036      0.000
+    M_PW               0.348      0.106      3.295      0.001
+    INTER             -0.018      0.142     -0.128      0.898
+    INTSE             -0.304      0.136     -2.239      0.025
+
+ TAU1       ON
+    SAMPLE            -0.161      0.067     -2.417      0.016
+    GROUPER            0.058      0.081      0.723      0.470
+    GROUPSE           -0.105      0.079     -1.338      0.181
+
+ C21        ON
+    SAMPLE             0.083      0.141      0.590      0.555
+    GROUPER            0.511      0.141      3.613      0.000
+    GROUPSE            0.396      0.152      2.615      0.009
+
+ TAU1     WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_LEAD5         999.000    999.000    999.000    999.000
+    IS_LEAD4         999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_LEAD5           0.000      0.000    999.000    999.000
+    IS_LEAD4           0.000      0.000    999.000    999.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4          -0.171      0.061     -2.813      0.005
+    M_PW               0.006      0.073      0.087      0.931
+
+ IS_LEAD4 WITH
+    M_PW              -0.185      0.077     -2.389      0.017
+
+ PW3_T1   WITH
+    PW5_T1            -0.473      0.054     -8.710      0.000
+
+ Intercepts
+    LEAD1_T1           3.342      0.101     33.046      0.000
+    LEAD2_T1           3.086      0.089     34.764      0.000
+    LEAD3_T1           2.878      0.090     32.096      0.000
+    LEAD4_T1           4.172      0.133     31.355      0.000
+    LEAD5_T1           2.283      0.063     36.283      0.000
+    LEAD6_T1           3.058      0.087     35.087      0.000
+    LEAD1_T2           3.607      0.123     29.343      0.000
+    LEAD2_T2           3.398      0.116     29.179      0.000
+    LEAD3_T2           3.053      0.110     27.729      0.000
+    LEAD4_T2           4.383      0.162     26.983      0.000
+    LEAD5_T2           2.527      0.089     28.299      0.000
+    LEAD6_T2           3.287      0.112     29.399      0.000
+    PW1_T1             0.000      0.039      0.007      0.994
+    PW2_T1             0.000      0.039      0.006      0.995
+    PW3_T1             0.000      0.039      0.007      0.994
+    PW4_T1             0.000      0.039      0.007      0.994
+    PW5_T1             0.000      0.039      0.007      0.994
+    PW6_T1             0.000      0.039      0.006      0.995
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.225      0.111     -2.031      0.042
+
+ Variances
+    M_PW               1.000      0.000    999.000    999.000
+    IS_LEAD5           1.000      0.000    999.000    999.000
+    IS_LEAD4           1.000      0.000    999.000    999.000
+
+ Residual Variances
+    LEAD1_T1           0.296      0.023     12.695      0.000
+    LEAD2_T1           0.367      0.024     15.066      0.000
+    LEAD3_T1           0.183      0.018      9.930      0.000
+    LEAD4_T1           0.367      0.038      9.769      0.000
+    LEAD5_T1           0.264      0.028      9.350      0.000
+    LEAD6_T1           0.470      0.034     13.890      0.000
+    LEAD1_T2           0.279      0.027     10.427      0.000
+    LEAD2_T2           0.325      0.029     11.237      0.000
+    LEAD3_T2           0.192      0.029      6.552      0.000
+    LEAD4_T2           0.342      0.044      7.722      0.000
+    LEAD5_T2           0.152      0.030      5.060      0.000
+    LEAD6_T2           0.461      0.037     12.641      0.000
+    PW1_T1             0.384      0.032     12.082      0.000
+    PW2_T1             0.531      0.031     16.904      0.000
+    PW3_T1             0.407      0.036     11.291      0.000
+    PW4_T1             0.340      0.031     11.042      0.000
+    PW5_T1             0.357      0.032     11.172      0.000
+    PW6_T1             0.585      0.046     12.826      0.000
+    TAU1               0.492      0.037     13.199      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.783      0.053     14.909      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    LEAD1_T1           0.704      0.023     30.229      0.000
+    LEAD2_T1           0.633      0.024     25.998      0.000
+    LEAD3_T1           0.817      0.018     44.449      0.000
+    LEAD4_T1           0.633      0.038     16.852      0.000
+    LEAD5_T1           0.736      0.028     26.084      0.000
+    LEAD6_T1           0.530      0.034     15.686      0.000
+    LEAD1_T2           0.721      0.027     26.932      0.000
+    LEAD2_T2           0.675      0.029     23.286      0.000
+    LEAD3_T2           0.808      0.029     27.577      0.000
+    LEAD4_T2           0.658      0.044     14.885      0.000
+    LEAD5_T2           0.848      0.030     28.302      0.000
+    LEAD6_T2           0.539      0.037     14.753      0.000
+    PW1_T1             0.616      0.032     19.416      0.000
+    PW2_T1             0.469      0.031     14.943      0.000
+    PW3_T1             0.593      0.036     16.484      0.000
+    PW4_T1             0.660      0.031     21.478      0.000
+    PW5_T1             0.643      0.032     20.127      0.000
+    PW6_T1             0.415      0.046      9.111      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.508      0.037     13.645      0.000
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.217      0.053      4.134      0.000
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD3_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD2_T1         0.788       0.802       0.810       0.849       0.888       0.895       0.910
+    LEAD1_T1         0.754       0.768       0.775       0.811       0.846       0.853       0.867
+    LEAD4_T1         0.452       0.482       0.497       0.575       0.654       0.669       0.699
+    LEAD5_T1         0.599       0.632       0.649       0.736       0.823       0.839       0.872
+    LEAD6_T1         0.650       0.667       0.676       0.722       0.768       0.776       0.793
+
+ TAU2     BY
+    LEAD3_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD2_T2         0.788       0.802       0.810       0.849       0.888       0.895       0.910
+    LEAD1_T2         0.754       0.768       0.775       0.811       0.846       0.853       0.867
+    LEAD4_T2         0.452       0.482       0.497       0.575       0.654       0.669       0.699
+    LEAD5_T2         0.599       0.632       0.649       0.736       0.823       0.839       0.872
+    LEAD6_T2         0.650       0.667       0.676       0.722       0.768       0.776       0.793
+
+ M_PW     BY
+    PW1_T1           1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    PW2_T1           0.771       0.796       0.808       0.874       0.939       0.952       0.976
+    PW3_T1           0.836       0.871       0.889       0.983       1.076       1.094       1.129
+    PW4_T1           0.918       0.947       0.961       1.037       1.112       1.127       1.155
+    PW5_T1           0.936       0.956       0.967       1.023       1.079       1.089       1.110
+    PW6_T1           0.661       0.700       0.719       0.822       0.925       0.945       0.984
+
+ C21      BY
+    LEAD3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 BY
+    LEAD5_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD5_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_LEAD4 BY
+    LEAD4_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    LEAD4_T2         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_PW             0.705       0.738       0.755       0.843       0.932       0.949       0.982
+
+ C21      ON
+    TAU1            -0.349      -0.321      -0.306      -0.231      -0.155      -0.141      -0.113
+    M_PW             0.026       0.065       0.084       0.187       0.290       0.310       0.348
+    INTER           -0.207      -0.160      -0.136      -0.010       0.116       0.140       0.187
+    INTSE           -0.354      -0.308      -0.285      -0.164      -0.042      -0.019       0.026
+
+ TAU1     ON
+    SAMPLE          -0.313      -0.274      -0.254      -0.151      -0.048      -0.028       0.011
+    GROUPER         -0.140      -0.093      -0.070       0.055       0.179       0.203       0.249
+    GROUPSE         -0.288      -0.242      -0.219      -0.098       0.022       0.046       0.091
+
+ C21      ON
+    SAMPLE          -0.117      -0.081      -0.062       0.035       0.132       0.151       0.187
+    GROUPER          0.056       0.094       0.114       0.215       0.317       0.336       0.374
+    GROUPSE          0.002       0.042       0.062       0.167       0.272       0.292       0.332
+
+ TAU1     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4        -0.122      -0.108      -0.101      -0.064      -0.026      -0.019      -0.005
+    M_PW            -0.101      -0.076      -0.063       0.004       0.070       0.083       0.108
+
+ IS_LEAD4 WITH
+    M_PW            -0.159      -0.139      -0.129      -0.076      -0.023      -0.013       0.007
+
+ PW3_T1   WITH
+    PW5_T1          -0.235      -0.222      -0.215      -0.180      -0.145      -0.138      -0.125
+
+ Intercepts
+    LEAD1_T1         2.887       2.920       2.937       3.026       3.114       3.131       3.164
+    LEAD2_T1         2.939       2.974       2.992       3.084       3.177       3.195       3.229
+    LEAD3_T1         2.820       2.859       2.879       2.984       3.088       3.108       3.148
+    LEAD4_T1         3.571       3.598       3.612       3.685       3.758       3.772       3.799
+    LEAD5_T1         2.487       2.521       2.539       2.631       2.723       2.741       2.776
+    LEAD6_T1         2.706       2.738       2.755       2.840       2.926       2.942       2.974
+    LEAD1_T2         2.887       2.920       2.937       3.026       3.114       3.131       3.164
+    LEAD2_T2         2.939       2.974       2.992       3.084       3.177       3.195       3.229
+    LEAD3_T2         2.820       2.859       2.879       2.984       3.088       3.108       3.148
+    LEAD4_T2         3.571       3.598       3.612       3.685       3.758       3.772       3.799
+    LEAD5_T2         2.487       2.521       2.539       2.631       2.723       2.741       2.776
+    LEAD6_T2         2.706       2.738       2.755       2.840       2.926       2.942       2.974
+    PW1_T1          -0.100      -0.076      -0.063       0.000       0.064       0.076       0.100
+    PW2_T1          -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    PW3_T1          -0.099      -0.075      -0.063       0.000       0.064       0.076       0.100
+    PW4_T1          -0.099      -0.076      -0.063       0.000       0.064       0.076       0.100
+    PW5_T1          -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    PW6_T1          -0.100      -0.076      -0.063       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.218      -0.189      -0.174      -0.095      -0.016      -0.001       0.028
+
+ Variances
+    M_PW             0.477       0.510       0.527       0.614       0.701       0.718       0.751
+    IS_LEAD5         0.387       0.414       0.427       0.498       0.569       0.582       0.609
+    IS_LEAD4         0.198       0.217       0.226       0.277       0.328       0.337       0.356
+
+ Residual Variances
+    LEAD1_T1         0.197       0.207       0.213       0.242       0.272       0.277       0.288
+    LEAD2_T1         0.302       0.317       0.325       0.366       0.408       0.416       0.431
+    LEAD3_T1         0.147       0.159       0.165       0.196       0.227       0.233       0.245
+    LEAD4_T1         0.205       0.224       0.234       0.286       0.338       0.348       0.368
+    LEAD5_T1         0.253       0.276       0.288       0.350       0.413       0.425       0.448
+    LEAD6_T1         0.321       0.341       0.352       0.405       0.459       0.469       0.489
+    LEAD1_T2         0.150       0.161       0.167       0.196       0.226       0.231       0.242
+    LEAD2_T2         0.205       0.220       0.228       0.268       0.309       0.316       0.332
+    LEAD3_T2         0.106       0.125       0.134       0.183       0.233       0.242       0.261
+    LEAD4_T2         0.146       0.169       0.181       0.241       0.302       0.314       0.336
+    LEAD5_T2         0.074       0.095       0.106       0.164       0.222       0.234       0.255
+    LEAD6_T2         0.262       0.282       0.292       0.345       0.397       0.408       0.427
+    PW1_T1           0.309       0.326       0.335       0.382       0.429       0.438       0.455
+    PW2_T1           0.443       0.464       0.475       0.530       0.586       0.597       0.618
+    PW3_T1           0.316       0.338       0.349       0.406       0.464       0.475       0.496
+    PW4_T1           0.260       0.279       0.288       0.339       0.390       0.400       0.419
+    PW5_T1           0.276       0.295       0.305       0.357       0.408       0.418       0.437
+    PW6_T1           0.454       0.486       0.501       0.584       0.667       0.683       0.714
+    TAU1             0.343       0.364       0.375       0.432       0.489       0.500       0.521
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.080       0.094       0.101       0.139       0.177       0.184       0.198
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    LEAD3_T1         0.878       0.884       0.887       0.904       0.921       0.924       0.930
+    LEAD2_T1         0.756       0.766       0.771       0.796       0.821       0.826       0.835
+    LEAD1_T1         0.803       0.812       0.816       0.839       0.862       0.866       0.875
+    LEAD4_T1         0.493       0.521       0.535       0.610       0.686       0.700       0.728
+    LEAD5_T1         0.491       0.517       0.530       0.598       0.666       0.680       0.705
+    LEAD6_T1         0.668       0.683       0.690       0.728       0.766       0.774       0.788
+
+ TAU2     BY
+    LEAD3_T2         0.857       0.867       0.872       0.899       0.926       0.931       0.941
+    LEAD2_T2         0.776       0.787       0.792       0.821       0.850       0.856       0.867
+    LEAD1_T2         0.808       0.818       0.823       0.849       0.875       0.880       0.890
+    LEAD4_T2         0.474       0.505       0.520       0.601       0.682       0.698       0.728
+    LEAD5_T2         0.512       0.538       0.552       0.621       0.690       0.703       0.729
+    LEAD6_T2         0.670       0.685       0.693       0.734       0.775       0.783       0.798
+
+ M_PW     BY
+    PW1_T1           0.733       0.745       0.752       0.785       0.818       0.825       0.837
+    PW2_T1           0.626       0.640       0.647       0.685       0.723       0.730       0.744
+    PW3_T1           0.710       0.725       0.732       0.770       0.809       0.816       0.831
+    PW4_T1           0.764       0.776       0.782       0.813       0.844       0.850       0.861
+    PW5_T1           0.751       0.763       0.769       0.802       0.835       0.841       0.853
+    PW6_T1           0.553       0.575       0.586       0.644       0.703       0.714       0.736
+
+ C21      BY
+    LEAD3_T1         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 BY
+    LEAD5_T1         0.548       0.564       0.571       0.612       0.653       0.661       0.677
+    LEAD5_T2         0.607       0.624       0.633       0.678       0.723       0.731       0.748
+
+ IS_LEAD4 BY
+    LEAD4_T1         0.517       0.536       0.546       0.596       0.646       0.656       0.675
+    LEAD4_T2         0.541       0.562       0.572       0.626       0.680       0.691       0.711
+
+ TAU2     ON
+    TAU1             0.985       1.005       1.015       1.067       1.119       1.129       1.148
+    C21              0.376       0.401       0.413       0.480       0.546       0.559       0.584
+
+ TAU1     ON
+    M_PW             0.636       0.653       0.661       0.705       0.749       0.758       0.774
+
+ C21      ON
+    TAU1            -0.732      -0.680      -0.653      -0.513      -0.373      -0.347      -0.294
+    M_PW             0.076       0.141       0.174       0.348       0.522       0.555       0.620
+    INTER           -0.384      -0.296      -0.252      -0.018       0.215       0.260       0.347
+    INTSE           -0.654      -0.571      -0.528      -0.304      -0.081      -0.038       0.046
+
+ TAU1     ON
+    SAMPLE          -0.332      -0.291      -0.270      -0.161      -0.051      -0.030       0.011
+    GROUPER         -0.150      -0.100      -0.074       0.058       0.191       0.217       0.266
+    GROUPSE         -0.307      -0.259      -0.234      -0.105       0.024       0.049       0.097
+
+ C21      ON
+    SAMPLE          -0.280      -0.193      -0.149       0.083       0.315       0.359       0.446
+    GROUPER          0.147       0.234       0.278       0.511       0.743       0.788       0.875
+    GROUPSE          0.006       0.099       0.147       0.396       0.645       0.693       0.786
+
+ TAU1     WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_LEAD5       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_LEAD4       999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_LEAD5         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_LEAD4         0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_LEAD5 WITH
+    IS_LEAD4        -0.327      -0.290      -0.271      -0.171      -0.071      -0.052      -0.014
+    M_PW            -0.183      -0.137      -0.114       0.006       0.127       0.150       0.195
+
+ IS_LEAD4 WITH
+    M_PW            -0.384      -0.336      -0.312      -0.185      -0.058      -0.033       0.014
+
+ PW3_T1   WITH
+    PW5_T1          -0.613      -0.580      -0.563      -0.473      -0.384      -0.367      -0.333
+
+ Intercepts
+    LEAD1_T1         3.082       3.144       3.176       3.342       3.509       3.541       3.603
+    LEAD2_T1         2.857       2.912       2.940       3.086       3.232       3.260       3.315
+    LEAD3_T1         2.647       2.703       2.731       2.878       3.026       3.054       3.109
+    LEAD4_T1         3.829       3.911       3.953       4.172       4.391       4.433       4.515
+    LEAD5_T1         2.121       2.160       2.180       2.283       2.387       2.406       2.445
+    LEAD6_T1         2.834       2.887       2.915       3.058       3.201       3.229       3.283
+    LEAD1_T2         3.290       3.366       3.405       3.607       3.809       3.848       3.924
+    LEAD2_T2         3.098       3.169       3.206       3.398       3.589       3.626       3.698
+    LEAD3_T2         2.769       2.837       2.871       3.053       3.234       3.268       3.336
+    LEAD4_T2         3.965       4.065       4.116       4.383       4.650       4.701       4.801
+    LEAD5_T2         2.297       2.352       2.380       2.527       2.674       2.702       2.757
+    LEAD6_T2         2.999       3.068       3.103       3.287       3.471       3.506       3.575
+    PW1_T1          -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    PW2_T1          -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    PW3_T1          -0.099      -0.076      -0.063       0.000       0.064       0.076       0.100
+    PW4_T1          -0.099      -0.076      -0.063       0.000       0.064       0.076       0.100
+    PW5_T1          -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    PW6_T1          -0.100      -0.076      -0.063       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.511      -0.443      -0.408      -0.225      -0.043      -0.008       0.060
+
+ Variances
+    M_PW             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_LEAD5         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_LEAD4         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    LEAD1_T1         0.236       0.250       0.257       0.296       0.334       0.341       0.356
+    LEAD2_T1         0.304       0.319       0.327       0.367       0.407       0.415       0.430
+    LEAD3_T1         0.135       0.147       0.152       0.183       0.213       0.219       0.230
+    LEAD4_T1         0.270       0.293       0.305       0.367       0.429       0.441       0.464
+    LEAD5_T1         0.191       0.209       0.217       0.264       0.310       0.319       0.337
+    LEAD6_T1         0.383       0.403       0.414       0.470       0.525       0.536       0.557
+    LEAD1_T2         0.210       0.227       0.235       0.279       0.323       0.332       0.348
+    LEAD2_T2         0.251       0.269       0.278       0.325       0.373       0.382       0.400
+    LEAD3_T2         0.116       0.135       0.144       0.192       0.240       0.249       0.267
+    LEAD4_T2         0.228       0.255       0.269       0.342       0.414       0.428       0.456
+    LEAD5_T2         0.074       0.093       0.102       0.152       0.201       0.210       0.229
+    LEAD6_T2         0.367       0.390       0.401       0.461       0.522       0.533       0.555
+    PW1_T1           0.302       0.321       0.331       0.384       0.436       0.446       0.465
+    PW2_T1           0.450       0.469       0.479       0.531       0.582       0.592       0.612
+    PW3_T1           0.314       0.336       0.347       0.407       0.466       0.477       0.499
+    PW4_T1           0.260       0.279       0.289       0.340       0.390       0.400       0.419
+    PW5_T1           0.275       0.294       0.304       0.357       0.410       0.420       0.439
+    PW6_T1           0.467       0.495       0.510       0.585       0.660       0.674       0.702
+    TAU1             0.396       0.419       0.430       0.492       0.553       0.565       0.588
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.648       0.680       0.697       0.783       0.869       0.886       0.918
+
+
+PLOT INFORMATION
+
+The following plots are available:
+
+  Loop plots
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\socialengagement\lc_se_lead_pw_in
+
+     Beginning Time:  10:34:05
+        Ending Time:  10:34:06
+       Elapsed Time:  00:00:01
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen
