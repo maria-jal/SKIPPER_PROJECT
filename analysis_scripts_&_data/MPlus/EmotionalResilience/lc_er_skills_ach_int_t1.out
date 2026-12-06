@@ -1,0 +1,1240 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+10/28/2026  10:04 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Emotional resilience skills
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1;
+
+  DEFINE:  standardize ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+            TYPE = RANDOM;
+            ALGORITHM = INTEGRATION;
+
+  MODEL:
+  TAU1 by STRE1
+          IMPU1 (a)
+          OPTI1 (b)
+          CONF1 (c)
+          ANGM1 (d);
+
+  TAU2 by STRE2
+          IMPU2 (a)
+          OPTI2 (b)
+          CONF2 (c)
+          ANGM2 (d);
+
+  M_ACH by ACH4_t1
+         ACH2_t1
+         ACH3_t1
+         ACH1_t1
+         ACH5_t1
+         ACH6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by STRE1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! define interaction
+  intER | M_ACH XWITH groupER;
+  intSE | M_ACH XWITH groupSE;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_ACH;
+  C21 on TAU1 (gamma12);
+  C21 on sample
+           groupER (b1)
+           groupSE (b2)
+           M_ACH (b3)
+           intER (b4)
+           intSE (b5);
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+  ! intercepts are set equal across time for the same variable
+  [STRE1 STRE2] (k)
+  [IMPU1 IMPU2] (f);
+  [OPTI1 OPTI2] (g);
+  [CONF1 CONF2] (h);
+  [ANGM1 ANGM2] (i);
+
+  ! measurement error variances
+  STRE1 IMPU1 OPTI1 CONF1 ANGM1;
+  STRE2 IMPU2 OPTI2 CONF2 ANGM2;
+
+
+  ! indicator-specific (IS) factors
+  IS_OPTI by OPTI1@1 OPTI2@1;
+  IS_IMPU by IMPU1@1 IMPU2@1;
+  IS_CONF by CONF1@1 CONF2@1;
+  IS_ANGM by ANGM1@1 ANGM2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_OPTI@0 IS_IMPU@0 IS_CONF@0 IS_ANGM@0;
+
+  ! covariances
+  ACH1_t1 with ACH2_t1;
+
+  IS_OPTI with IS_IMPU IS_CONF IS_ANGM;
+  IS_IMPU with IS_CONF IS_ANGM;
+  IS_CONF with IS_ANGM;
+
+  MODEL CONSTRAINT:
+            PLOT(lineCG lineER lineSE);
+            LOOP(ACHVAL,-2,2,0.1);
+            lineCG = gamma02 + b3*ACHVAL;
+            lineER = gamma02 + b1 + (b3+b4)*ACHVAL;
+            lineSE = gamma02 + b2 + (b3+b5)*ACHVAL;
+
+  PLOT:
+            TYPE = plot2;
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Emotional resilience skills
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   16
+Number of independent variables                                  3
+Number of continuous latent variables                           10
+
+Observed dependent variables
+
+  Continuous
+   STRE1       IMPU1       OPTI1       CONF1       ANGM1       STRE2
+   IMPU2       OPTI2       CONF2       ANGM2       ACH1_T1     ACH2_T1
+   ACH3_T1     ACH4_T1     ACH5_T1     ACH6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_ACH       C21         IS_OPTI     IS_IMPU
+   IS_CONF     IS_ANGM     INTER       INTSE
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-02
+    Relative loglikelihood change                        0.100D-05
+    Derivative                                           0.100D-02
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Integration Specifications
+  Type                                                    STANDARD
+  Number of integration points                                  15
+  Dimensions of numerical integration                            1
+  Adaptive quadrature                                           ON
+Cholesky                                                       OFF
+
+Input data file(s)
+  data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns             8
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+ STRE1          0.978
+ IMPU1          0.978         0.978
+ OPTI1          0.978         0.978         0.978
+ CONF1          0.978         0.978         0.978         0.978
+ ANGM1          0.978         0.978         0.978         0.978         0.978
+ STRE2          0.546         0.546         0.546         0.546         0.546
+ IMPU2          0.543         0.543         0.543         0.543         0.543
+ OPTI2          0.546         0.546         0.546         0.546         0.546
+ CONF2          0.543         0.543         0.543         0.543         0.543
+ ANGM2          0.543         0.543         0.543         0.543         0.543
+ ACH1_T1        0.969         0.969         0.969         0.969         0.969
+ ACH2_T1        0.969         0.969         0.969         0.969         0.969
+ ACH3_T1        0.969         0.969         0.969         0.969         0.969
+ ACH4_T1        0.969         0.969         0.969         0.969         0.969
+ ACH5_T1        0.969         0.969         0.969         0.969         0.969
+ ACH6_T1        0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+ STRE2          0.566
+ IMPU2          0.563         0.563
+ OPTI2          0.566         0.563         0.566
+ CONF2          0.563         0.563         0.563         0.563
+ ANGM2          0.563         0.563         0.563         0.563         0.563
+ ACH1_T1        0.544         0.541         0.544         0.541         0.541
+ ACH2_T1        0.544         0.541         0.544         0.541         0.541
+ ACH3_T1        0.544         0.541         0.544         0.541         0.541
+ ACH4_T1        0.544         0.541         0.544         0.541         0.541
+ ACH5_T1        0.544         0.541         0.544         0.541         0.541
+ ACH6_T1        0.544         0.541         0.544         0.541         0.541
+ GROUPER        0.566         0.563         0.566         0.563         0.563
+ GROUPSE        0.566         0.563         0.566         0.563         0.563
+ SAMPLE         0.566         0.563         0.566         0.563         0.563
+
+
+           Covariance Coverage
+              ACH1_T1       ACH2_T1       ACH3_T1       ACH4_T1       ACH5_T1
+              ________      ________      ________      ________      ________
+ ACH1_T1        0.972
+ ACH2_T1        0.972         0.972
+ ACH3_T1        0.972         0.972         0.972
+ ACH4_T1        0.972         0.972         0.972         0.972
+ ACH5_T1        0.972         0.972         0.972         0.972         0.972
+ ACH6_T1        0.972         0.972         0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         0.972         0.972
+ GROUPSE        0.972         0.972         0.972         0.972         0.972
+ SAMPLE         0.972         0.972         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              ACH6_T1       GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+ ACH6_T1        0.972
+ GROUPER        0.972         1.000
+ GROUPSE        0.972         1.000         1.000
+ SAMPLE         0.972         1.000         1.000         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+                2.973         3.130         3.074         3.210         3.254
+
+
+           Means
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+                3.044         3.195         3.121         3.275         3.318
+
+
+           Means
+              ACH1_T1       ACH2_T1       ACH3_T1       ACH4_T1       ACH5_T1
+              ________      ________      ________      ________      ________
+                0.000         0.000        -0.001        -0.002         0.000
+
+
+           Means
+              ACH6_T1       GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+                0.003         0.340         0.400        -0.185
+
+
+           Covariances
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+ STRE1          0.633
+ IMPU1          0.207         0.425
+ OPTI1          0.448         0.177         0.683
+ CONF1          0.335         0.156         0.426         0.645
+ ANGM1          0.414         0.269         0.375         0.212         0.652
+ STRE2          0.481         0.168         0.390         0.280         0.349
+ IMPU2          0.203         0.328         0.170         0.162         0.228
+ OPTI2          0.377         0.148         0.547         0.370         0.289
+ CONF2          0.293         0.133         0.377         0.511         0.188
+ ANGM2          0.365         0.245         0.326         0.201         0.474
+ ACH1_T1        0.020         0.061         0.005         0.035         0.001
+ ACH2_T1        0.037         0.081         0.054         0.064         0.020
+ ACH3_T1        0.193         0.137         0.185         0.122         0.129
+ ACH4_T1        0.120         0.101         0.109         0.096         0.106
+ ACH5_T1        0.175         0.122         0.188         0.146         0.169
+ ACH6_T1        0.237         0.152         0.233         0.214         0.159
+ GROUPER       -0.036        -0.022        -0.024         0.009        -0.055
+ GROUPSE        0.046         0.020         0.014        -0.005         0.042
+ SAMPLE         0.065         0.025         0.045         0.021         0.061
+
+
+           Covariances
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+ STRE2          0.638
+ IMPU2          0.245         0.443
+ OPTI2          0.473         0.222         0.672
+ CONF2          0.337         0.196         0.454         0.634
+ ANGM2          0.447         0.293         0.378         0.238         0.628
+ ACH1_T1        0.024         0.036        -0.014        -0.008         0.011
+ ACH2_T1        0.030         0.066         0.050         0.048         0.008
+ ACH3_T1        0.205         0.136         0.207         0.154         0.125
+ ACH4_T1        0.111         0.116         0.067         0.068         0.055
+ ACH5_T1        0.166         0.123         0.152         0.146         0.097
+ ACH6_T1        0.198         0.118         0.202         0.208         0.108
+ GROUPER       -0.016        -0.010         0.008         0.019        -0.032
+ GROUPSE        0.047         0.026         0.006        -0.011         0.049
+ SAMPLE         0.078         0.042         0.035         0.011         0.060
+
+
+           Covariances
+              ACH1_T1       ACH2_T1       ACH3_T1       ACH4_T1       ACH5_T1
+              ________      ________      ________      ________      ________
+ ACH1_T1        1.000
+ ACH2_T1        0.649         1.000
+ ACH3_T1        0.419         0.418         1.000
+ ACH4_T1        0.511         0.442         0.478         1.001
+ ACH5_T1        0.366         0.385         0.568         0.603         1.001
+ ACH6_T1        0.324         0.305         0.494         0.386         0.549
+ GROUPER        0.001        -0.001         0.005        -0.018        -0.008
+ GROUPSE        0.001         0.005        -0.012         0.017         0.011
+ SAMPLE         0.008         0.003         0.038         0.056         0.025
+
+
+           Covariances
+              ACH6_T1       GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+ ACH6_T1        1.001
+ GROUPER        0.008         0.224
+ GROUPSE       -0.003        -0.136         0.240
+ SAMPLE        -0.002        -0.008         0.004         0.216
+
+
+           Correlations
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+ STRE1          1.000
+ IMPU1          0.400         1.000
+ OPTI1          0.681         0.329         1.000
+ CONF1          0.525         0.298         0.641         1.000
+ ANGM1          0.645         0.511         0.562         0.327         1.000
+ STRE2          0.757         0.322         0.590         0.437         0.542
+ IMPU2          0.384         0.755         0.308         0.304         0.425
+ OPTI2          0.578         0.277         0.808         0.562         0.437
+ CONF2          0.463         0.257         0.573         0.799         0.292
+ ANGM2          0.579         0.475         0.497         0.316         0.740
+ ACH1_T1        0.025         0.093         0.006         0.043         0.001
+ ACH2_T1        0.046         0.124         0.066         0.079         0.025
+ ACH3_T1        0.243         0.210         0.224         0.152         0.160
+ ACH4_T1        0.150         0.155         0.132         0.119         0.131
+ ACH5_T1        0.220         0.187         0.228         0.181         0.209
+ ACH6_T1        0.298         0.233         0.282         0.266         0.197
+ GROUPER       -0.096        -0.071        -0.061         0.024        -0.144
+ GROUPSE        0.117         0.062         0.034        -0.012         0.107
+ SAMPLE         0.176         0.084         0.117         0.057         0.163
+
+
+           Correlations
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+ STRE2          1.000
+ IMPU2          0.461         1.000
+ OPTI2          0.722         0.406         1.000
+ CONF2          0.529         0.370         0.695         1.000
+ ANGM2          0.706         0.555         0.581         0.378         1.000
+ ACH1_T1        0.030         0.054        -0.017        -0.010         0.014
+ ACH2_T1        0.038         0.098         0.061         0.060         0.010
+ ACH3_T1        0.257         0.204         0.253         0.193         0.158
+ ACH4_T1        0.139         0.174         0.081         0.085         0.070
+ ACH5_T1        0.208         0.185         0.185         0.183         0.122
+ ACH6_T1        0.248         0.177         0.247         0.261         0.136
+ GROUPER       -0.042        -0.033         0.019         0.050        -0.086
+ GROUPSE        0.121         0.079         0.015        -0.029         0.125
+ SAMPLE         0.210         0.136         0.093         0.030         0.162
+
+
+           Correlations
+              ACH1_T1       ACH2_T1       ACH3_T1       ACH4_T1       ACH5_T1
+              ________      ________      ________      ________      ________
+ ACH1_T1        1.000
+ ACH2_T1        0.649         1.000
+ ACH3_T1        0.419         0.418         1.000
+ ACH4_T1        0.510         0.442         0.478         1.000
+ ACH5_T1        0.366         0.385         0.568         0.603         1.000
+ ACH6_T1        0.324         0.305         0.493         0.385         0.549
+ GROUPER        0.003        -0.001         0.010        -0.039        -0.018
+ GROUPSE        0.002         0.010        -0.025         0.035         0.022
+ SAMPLE         0.018         0.007         0.082         0.121         0.053
+
+
+           Correlations
+              ACH6_T1       GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+ ACH6_T1        1.000
+ GROUPER        0.018         1.000
+ GROUPSE       -0.007        -0.586         1.000
+ SAMPLE        -0.005        -0.038         0.016         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -10188.779
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     STRE1                 2.975       0.103       1.000    0.75%       2.167      2.667      3.000
+             665.000       0.637      -0.209       5.000    1.05%       3.167      3.667
+     IMPU1                 3.135      -0.020       1.000    0.15%       2.667      3.000      3.167
+             665.000       0.425       0.147       5.000    0.30%       3.333      3.667
+     OPTI1                 3.077       0.130       1.000    0.75%       2.333      2.833      3.000
+             665.000       0.689      -0.401       5.000    0.90%       3.167      3.833
+     CONF1                 3.208      -0.109       1.000    0.60%       2.500      3.000      3.167
+             665.000       0.645      -0.295       5.000    1.95%       3.500      3.833
+     ANGM1                 3.259       0.037       1.000    0.45%       2.500      3.000      3.167
+             665.000       0.654      -0.350       5.000    3.01%       3.500      4.000
+     STRE2                 2.999       0.159       1.000    1.56%       2.333      2.833      3.000
+             385.000       0.616      -0.018       5.000    1.56%       3.000      3.667
+     IMPU2                 3.188       0.144       1.000    0.26%       2.667      3.000      3.167
+             383.000       0.439      -0.019       5.000    1.04%       3.333      3.833
+     OPTI2                 3.098       0.147       1.000    1.04%       2.333      2.833      3.000
+             385.000       0.673      -0.298       5.000    1.30%       3.250      3.833
+     CONF2                 3.281      -0.092       1.000    0.26%       2.667      3.000      3.333
+             383.000       0.645      -0.322       5.000    2.35%       3.500      4.000
+     ANGM2                 3.281      -0.151       1.000    1.04%       2.667      3.000      3.167
+             383.000       0.622       0.077       5.000    2.61%       3.500      4.000
+     ACH1_T1               0.000      -0.764      -3.372    1.36%      -0.558     -0.558      0.380
+             661.000       1.000       0.663       1.318   19.52%       0.380      0.380
+     ACH2_T1               0.000      -0.748      -4.272    0.30%      -0.989      0.106      0.106
+             661.000       1.000       0.770       1.200   27.69%       0.106      1.200
+     ACH3_T1               0.000      -0.005      -1.626   13.16%      -0.931     -0.236     -0.236
+             661.000       1.000      -0.884       1.850    6.51%       0.460      1.155
+     ACH4_T1               0.000      -0.648      -3.271    0.61%      -0.588     -0.588      0.306
+             661.000       1.000      -0.030       1.200   26.02%       0.306      1.200
+     ACH5_T1               0.000      -0.435      -2.663    1.66%      -0.997     -0.164     -0.164
+             661.000       1.000      -0.345       1.502   13.31%       0.669      0.669
+     ACH6_T1               0.000      -0.185      -2.083    5.75%      -0.477     -0.477      0.326
+             661.000       1.000      -0.505       1.931    5.14%       0.326      1.128
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       66
+
+Loglikelihood
+
+          H0 Value                       -9101.442
+          H0 Scaling Correction Factor      1.1663
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   18334.884
+          Bayesian (BIC)                 18633.342
+          Sample-Size Adjusted BIC       18423.784
+            (n* = (n + 2) / 24)
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    STRE1              1.000      0.000    999.000    999.000
+    IMPU1              0.395      0.034     11.782      0.000
+    OPTI1              0.838      0.037     22.464      0.000
+    CONF1              0.608      0.041     14.867      0.000
+    ANGM1              0.786      0.034     23.255      0.000
+
+ TAU2     BY
+    STRE2              1.000      0.000    999.000    999.000
+    IMPU2              0.395      0.034     11.782      0.000
+    OPTI2              0.838      0.037     22.464      0.000
+    CONF2              0.608      0.041     14.867      0.000
+    ANGM2              0.786      0.034     23.255      0.000
+
+ M_ACH    BY
+    ACH4_T1            1.000      0.000    999.000    999.000
+    ACH2_T1            0.741      0.069     10.736      0.000
+    ACH3_T1            1.017      0.068     14.926      0.000
+    ACH1_T1            0.761      0.059     12.860      0.000
+    ACH5_T1            1.130      0.062     18.085      0.000
+    ACH6_T1            0.919      0.075     12.201      0.000
+
+ C21      BY
+    STRE1              0.000      0.000    999.000    999.000
+
+ IS_OPTI  BY
+    OPTI1              1.000      0.000    999.000    999.000
+    OPTI2              1.000      0.000    999.000    999.000
+
+ IS_IMPU  BY
+    IMPU1              1.000      0.000    999.000    999.000
+    IMPU2              1.000      0.000    999.000    999.000
+
+ IS_CONF  BY
+    CONF1              1.000      0.000    999.000    999.000
+    CONF2              1.000      0.000    999.000    999.000
+
+ IS_ANGM  BY
+    ANGM1              1.000      0.000    999.000    999.000
+    ANGM2              1.000      0.000    999.000    999.000
+
+ TAU2       ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1       ON
+    M_ACH              0.307      0.050      6.101      0.000
+
+ C21        ON
+    TAU1              -0.160      0.040     -3.953      0.000
+    M_ACH              0.104      0.061      1.718      0.086
+    INTER             -0.107      0.096     -1.118      0.263
+    INTSE             -0.157      0.091     -1.738      0.082
+
+ TAU1       ON
+    SAMPLE             0.280      0.063      4.477      0.000
+    GROUPER           -0.084      0.074     -1.122      0.262
+    GROUPSE            0.127      0.074      1.730      0.084
+
+ C21        ON
+    SAMPLE             0.042      0.056      0.742      0.458
+    GROUPER            0.152      0.059      2.567      0.010
+    GROUPSE            0.115      0.058      1.974      0.048
+
+ TAU1     WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ IS_OPTI  WITH
+    IS_IMPU            0.009      0.014      0.662      0.508
+    IS_CONF            0.153      0.018      8.638      0.000
+    IS_ANGM            0.023      0.014      1.660      0.097
+    M_ACH              0.019      0.020      0.913      0.361
+
+ IS_IMPU  WITH
+    IS_CONF            0.036      0.016      2.296      0.022
+    IS_ANGM            0.104      0.016      6.686      0.000
+    M_ACH              0.054      0.021      2.589      0.010
+
+ IS_CONF  WITH
+    IS_ANGM           -0.030      0.016     -1.903      0.057
+    M_ACH              0.031      0.023      1.380      0.168
+
+ IS_ANGM  WITH
+    M_ACH             -0.013      0.019     -0.669      0.503
+
+ ACH1_T1  WITH
+    ACH2_T1            0.365      0.043      8.511      0.000
+
+ Intercepts
+    STRE1              2.998      0.061     49.515      0.000
+    IMPU1              3.152      0.032     99.860      0.000
+    OPTI1              3.093      0.054     57.252      0.000
+    CONF1              3.236      0.044     73.376      0.000
+    ANGM1              3.277      0.052     63.145      0.000
+    STRE2              2.998      0.061     49.515      0.000
+    IMPU2              3.152      0.032     99.860      0.000
+    OPTI2              3.093      0.054     57.252      0.000
+    CONF2              3.236      0.044     73.376      0.000
+    ANGM2              3.277      0.052     63.145      0.000
+    ACH1_T1            0.000      0.039      0.008      0.994
+    ACH2_T1            0.000      0.039      0.007      0.994
+    ACH3_T1            0.000      0.039      0.010      0.992
+    ACH4_T1            0.000      0.039      0.010      0.992
+    ACH5_T1            0.000      0.039      0.011      0.991
+    ACH6_T1            0.000      0.039      0.009      0.993
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.016      0.046     -0.342      0.732
+
+ Variances
+    M_ACH              0.504      0.053      9.498      0.000
+    IS_OPTI            0.242      0.020     12.366      0.000
+    IS_IMPU            0.257      0.020     12.797      0.000
+    IS_CONF            0.343      0.025     13.855      0.000
+    IS_ANGM            0.205      0.020     10.321      0.000
+
+ Residual Variances
+    STRE1              0.094      0.015      6.329      0.000
+    IMPU1              0.086      0.012      7.142      0.000
+    OPTI1              0.067      0.011      6.140      0.000
+    CONF1              0.104      0.016      6.411      0.000
+    ANGM1              0.128      0.018      7.214      0.000
+    STRE2              0.054      0.014      3.918      0.000
+    IMPU2              0.087      0.015      5.881      0.000
+    OPTI2              0.040      0.011      3.612      0.000
+    CONF2              0.077      0.016      4.833      0.000
+    ANGM2              0.084      0.015      5.750      0.000
+    ACH1_T1            0.708      0.055     12.870      0.000
+    ACH2_T1            0.724      0.055     13.067      0.000
+    ACH3_T1            0.479      0.037     12.822      0.000
+    ACH4_T1            0.494      0.038     13.020      0.000
+    ACH5_T1            0.357      0.032     11.141      0.000
+    ACH6_T1            0.575      0.044     13.049      0.000
+    TAU1               0.464      0.031     15.064      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.176      0.022      8.028      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.777E-05
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    STRE1              0.923      0.013     72.234      0.000
+    IMPU1              0.437      0.034     12.949      0.000
+    OPTI1              0.736      0.024     30.341      0.000
+    CONF1              0.550      0.032     17.370      0.000
+    ANGM1              0.710      0.027     25.954      0.000
+
+ TAU2     BY
+    STRE2              0.955      0.012     81.252      0.000
+    IMPU2              0.447      0.036     12.493      0.000
+    OPTI2              0.760      0.025     30.754      0.000
+    CONF2              0.572      0.034     16.611      0.000
+    ANGM2              0.743      0.026     28.425      0.000
+
+ M_ACH    BY
+    ACH4_T1            0.710      0.026     27.135      0.000
+    ACH2_T1            0.526      0.036     14.499      0.000
+    ACH3_T1            0.722      0.026     27.811      0.000
+    ACH1_T1            0.540      0.038     14.114      0.000
+    ACH5_T1            0.802      0.021     38.344      0.000
+    ACH6_T1            0.652      0.033     19.657      0.000
+
+ C21      BY
+    STRE1              0.000      0.000    999.000    999.000
+
+ IS_OPTI  BY
+    OPTI1              0.590      0.023     25.409      0.000
+    OPTI2              0.594      0.026     23.191      0.000
+
+ IS_IMPU  BY
+    IMPU1              0.764      0.022     33.977      0.000
+    IMPU2              0.761      0.023     33.760      0.000
+
+ IS_CONF  BY
+    CONF1              0.722      0.024     30.407      0.000
+    CONF2              0.732      0.023     31.868      0.000
+
+ IS_ANGM  BY
+    ANGM1              0.558      0.026     21.206      0.000
+    ANGM2              0.569      0.028     20.055      0.000
+
+ TAU2       ON
+    TAU1               0.975      0.033     29.918      0.000
+    C21                0.587      0.040     14.860      0.000
+
+ TAU1       ON
+    M_ACH              0.297      0.044      6.677      0.000
+
+ C21        ON
+    TAU1              -0.265      0.063     -4.235      0.000
+    M_ACH              0.167      0.096      1.746      0.081
+    INTER             -0.172      0.155     -1.111      0.267
+    INTSE             -0.253      0.143     -1.767      0.077
+
+ TAU1       ON
+    SAMPLE             0.382      0.084      4.526      0.000
+    GROUPER           -0.114      0.102     -1.120      0.263
+    GROUPSE            0.174      0.100      1.743      0.081
+
+ C21        ON
+    SAMPLE             0.094      0.128      0.735      0.463
+    GROUPER            0.344      0.128      2.687      0.007
+    GROUPSE            0.261      0.129      2.020      0.043
+
+ TAU1     WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_OPTI          999.000    999.000    999.000    999.000
+    IS_IMPU          999.000    999.000    999.000    999.000
+    IS_CONF          999.000    999.000    999.000    999.000
+    IS_ANGM          999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ IS_OPTI  WITH
+    IS_IMPU            0.036      0.055      0.662      0.508
+    IS_CONF            0.530      0.041     12.992      0.000
+    IS_ANGM            0.103      0.060      1.705      0.088
+    M_ACH              0.053      0.058      0.913      0.361
+
+ IS_IMPU  WITH
+    IS_CONF            0.121      0.052      2.319      0.020
+    IS_ANGM            0.456      0.053      8.611      0.000
+    M_ACH              0.151      0.057      2.649      0.008
+
+ IS_CONF  WITH
+    IS_ANGM           -0.114      0.059     -1.919      0.055
+    M_ACH              0.075      0.054      1.383      0.167
+
+ IS_ANGM  WITH
+    M_ACH             -0.041      0.061     -0.666      0.506
+
+ ACH1_T1  WITH
+    ACH2_T1            0.510      0.038     13.453      0.000
+
+ Intercepts
+    STRE1              3.773      0.124     30.428      0.000
+    IMPU1              4.752      0.138     34.365      0.000
+    OPTI1              3.706      0.110     33.737      0.000
+    CONF1              3.990      0.119     33.606      0.000
+    ANGM1              4.037      0.122     33.010      0.000
+    STRE2              3.809      0.153     24.828      0.000
+    IMPU2              4.737      0.158     29.908      0.000
+    OPTI2              3.729      0.130     28.681      0.000
+    CONF2              4.046      0.129     31.447      0.000
+    ANGM2              4.119      0.151     27.278      0.000
+    ACH1_T1            0.000      0.039      0.008      0.994
+    ACH2_T1            0.000      0.039      0.007      0.994
+    ACH3_T1            0.000      0.039      0.010      0.992
+    ACH4_T1            0.000      0.039      0.010      0.992
+    ACH5_T1            0.000      0.039      0.011      0.991
+    ACH6_T1            0.000      0.039      0.009      0.993
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.035      0.102     -0.345      0.730
+
+ Variances
+    M_ACH              1.000      0.000    999.000    999.000
+    IS_OPTI            1.000      0.000    999.000    999.000
+    IS_IMPU            1.000      0.000    999.000    999.000
+    IS_CONF            1.000      0.000    999.000    999.000
+    IS_ANGM            1.000      0.000    999.000    999.000
+
+ Residual Variances
+    STRE1              0.148      0.024      6.292      0.000
+    IMPU1              0.196      0.027      7.327      0.000
+    OPTI1              0.096      0.016      5.901      0.000
+    CONF1              0.159      0.024      6.713      0.000
+    ANGM1              0.194      0.026      7.313      0.000
+    STRE2              0.087      0.022      3.878      0.000
+    IMPU2              0.196      0.029      6.654      0.000
+    OPTI2              0.058      0.015      3.779      0.000
+    CONF2              0.121      0.024      5.022      0.000
+    ANGM2              0.132      0.022      6.059      0.000
+    ACH1_T1            0.708      0.041     17.114      0.000
+    ACH2_T1            0.724      0.038     18.977      0.000
+    ACH3_T1            0.479      0.037     12.785      0.000
+    ACH4_T1            0.495      0.037     13.313      0.000
+    ACH5_T1            0.357      0.034     10.652      0.000
+    ACH6_T1            0.575      0.043     13.304      0.000
+    TAU1               0.864      0.029     29.351      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.903      0.034     26.888      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    STRE1              0.852      0.024     36.117      0.000
+    IMPU1              0.804      0.027     30.001      0.000
+    OPTI1              0.904      0.016     55.406      0.000
+    CONF1              0.841      0.024     35.621      0.000
+    ANGM1              0.806      0.026     30.429      0.000
+    STRE2              0.913      0.022     40.626      0.000
+    IMPU2              0.804      0.029     27.361      0.000
+    OPTI2              0.942      0.015     61.321      0.000
+    CONF2              0.879      0.024     36.427      0.000
+    ANGM2              0.868      0.022     39.787      0.000
+    ACH1_T1            0.292      0.041      7.057      0.000
+    ACH2_T1            0.276      0.038      7.249      0.000
+    ACH3_T1            0.521      0.037     13.906      0.000
+    ACH4_T1            0.505      0.037     13.567      0.000
+    ACH5_T1            0.643      0.034     19.172      0.000
+    ACH6_T1            0.425      0.043      9.828      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.136      0.029      4.628      0.000
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.097      0.034      2.879      0.004
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    STRE1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IMPU1            0.309       0.329       0.340       0.395       0.450       0.461       0.482
+    OPTI1            0.742       0.765       0.777       0.838       0.899       0.911       0.934
+    CONF1            0.503       0.528       0.541       0.608       0.675       0.688       0.713
+    ANGM1            0.699       0.720       0.731       0.786       0.842       0.853       0.873
+
+ TAU2     BY
+    STRE2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IMPU2            0.309       0.329       0.340       0.395       0.450       0.461       0.482
+    OPTI2            0.742       0.765       0.777       0.838       0.899       0.911       0.934
+    CONF2            0.503       0.528       0.541       0.608       0.675       0.688       0.713
+    ANGM2            0.699       0.720       0.731       0.786       0.842       0.853       0.873
+
+ M_ACH    BY
+    ACH4_T1          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    ACH2_T1          0.563       0.606       0.627       0.741       0.854       0.876       0.919
+    ACH3_T1          0.842       0.884       0.905       1.017       1.129       1.151       1.193
+    ACH1_T1          0.609       0.645       0.664       0.761       0.859       0.877       0.914
+    ACH5_T1          0.969       1.007       1.027       1.130       1.233       1.252       1.291
+    ACH6_T1          0.725       0.771       0.795       0.919       1.042       1.066       1.113
+
+ C21      BY
+    STRE1            0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  BY
+    OPTI1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    OPTI2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_IMPU  BY
+    IMPU1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IMPU2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_CONF  BY
+    CONF1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_ANGM  BY
+    ANGM1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    ANGM2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_ACH            0.177       0.208       0.224       0.307       0.389       0.405       0.436
+
+ C21      ON
+    TAU1            -0.264      -0.239      -0.226      -0.160      -0.093      -0.081      -0.056
+    M_ACH           -0.052      -0.015       0.004       0.104       0.204       0.223       0.260
+    INTER           -0.354      -0.295      -0.265      -0.107       0.050       0.081       0.140
+    INTSE           -0.391      -0.335      -0.306      -0.157      -0.008       0.020       0.076
+
+ TAU1     ON
+    SAMPLE           0.119       0.157       0.177       0.280       0.383       0.403       0.441
+    GROUPER         -0.275      -0.230      -0.206      -0.084       0.039       0.062       0.108
+    GROUPSE         -0.062      -0.017       0.006       0.127       0.249       0.272       0.317
+
+ C21      ON
+    SAMPLE          -0.103      -0.068      -0.051       0.042       0.134       0.151       0.186
+    GROUPER         -0.001       0.036       0.055       0.152       0.249       0.268       0.304
+    GROUPSE         -0.035       0.001       0.019       0.115       0.211       0.230       0.266
+
+ TAU1     WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  WITH
+    IS_IMPU         -0.026      -0.018      -0.013       0.009       0.032       0.036       0.044
+    IS_CONF          0.107       0.118       0.124       0.153       0.182       0.188       0.199
+    IS_ANGM         -0.013      -0.004       0.000       0.023       0.046       0.050       0.058
+    M_ACH           -0.034      -0.021      -0.015       0.019       0.052       0.058       0.071
+
+ IS_IMPU  WITH
+    IS_CONF         -0.004       0.005       0.010       0.036       0.062       0.066       0.076
+    IS_ANGM          0.064       0.074       0.079       0.104       0.130       0.135       0.145
+    M_ACH            0.000       0.013       0.020       0.054       0.089       0.095       0.108
+
+ IS_CONF  WITH
+    IS_ANGM         -0.071      -0.061      -0.056      -0.030      -0.004       0.001       0.011
+    M_ACH           -0.027      -0.013      -0.006       0.031       0.068       0.076       0.089
+
+ IS_ANGM  WITH
+    M_ACH           -0.063      -0.051      -0.045      -0.013       0.019       0.025       0.037
+
+ ACH1_T1  WITH
+    ACH2_T1          0.255       0.281       0.295       0.365       0.436       0.449       0.476
+
+ Intercepts
+    STRE1            2.842       2.879       2.898       2.998       3.097       3.117       3.154
+    IMPU1            3.071       3.090       3.100       3.152       3.204       3.214       3.233
+    OPTI1            2.954       2.987       3.004       3.093       3.182       3.199       3.232
+    CONF1            3.122       3.149       3.163       3.236       3.308       3.322       3.349
+    ANGM1            3.143       3.175       3.192       3.277       3.362       3.379       3.411
+    STRE2            2.842       2.879       2.898       2.998       3.097       3.117       3.154
+    IMPU2            3.071       3.090       3.100       3.152       3.204       3.214       3.233
+    OPTI2            2.954       2.987       3.004       3.093       3.182       3.199       3.232
+    CONF2            3.122       3.149       3.163       3.236       3.308       3.322       3.349
+    ANGM2            3.143       3.175       3.192       3.277       3.362       3.379       3.411
+    ACH1_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.100
+    ACH2_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    ACH3_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.100
+    ACH4_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.100
+    ACH5_T1         -0.100      -0.076      -0.063       0.000       0.064       0.077       0.100
+    ACH6_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.133      -0.105      -0.091      -0.016       0.059       0.074       0.102
+
+ Variances
+    M_ACH            0.367       0.400       0.416       0.504       0.591       0.607       0.640
+    IS_OPTI          0.192       0.204       0.210       0.242       0.275       0.281       0.293
+    IS_IMPU          0.205       0.217       0.224       0.257       0.289       0.296       0.308
+    IS_CONF          0.279       0.295       0.302       0.343       0.384       0.392       0.407
+    IS_ANGM          0.154       0.166       0.172       0.205       0.238       0.244       0.256
+
+ Residual Variances
+    STRE1            0.056       0.065       0.069       0.094       0.118       0.123       0.132
+    IMPU1            0.055       0.063       0.066       0.086       0.106       0.110       0.118
+    OPTI1            0.039       0.046       0.049       0.067       0.085       0.088       0.095
+    CONF1            0.062       0.072       0.078       0.104       0.131       0.136       0.146
+    ANGM1            0.082       0.093       0.099       0.128       0.157       0.162       0.173
+    STRE2            0.019       0.027       0.031       0.054       0.077       0.081       0.089
+    IMPU2            0.049       0.058       0.062       0.087       0.111       0.115       0.125
+    OPTI2            0.011       0.018       0.022       0.040       0.058       0.062       0.068
+    CONF2            0.036       0.046       0.051       0.077       0.104       0.109       0.119
+    ANGM2            0.046       0.055       0.060       0.084       0.108       0.112       0.121
+    ACH1_T1          0.566       0.600       0.618       0.708       0.799       0.816       0.850
+    ACH2_T1          0.581       0.615       0.633       0.724       0.815       0.832       0.866
+    ACH3_T1          0.383       0.406       0.418       0.479       0.541       0.552       0.575
+    ACH4_T1          0.396       0.420       0.432       0.494       0.557       0.569       0.592
+    ACH5_T1          0.275       0.294       0.304       0.357       0.410       0.420       0.440
+    ACH6_T1          0.462       0.489       0.503       0.575       0.648       0.662       0.689
+    TAU1             0.385       0.404       0.414       0.464       0.515       0.525       0.544
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.120       0.133       0.140       0.176       0.212       0.219       0.233
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    STRE1            0.890       0.898       0.902       0.923       0.944       0.948       0.956
+    IMPU1            0.350       0.371       0.381       0.437       0.492       0.503       0.524
+    OPTI1            0.674       0.689       0.696       0.736       0.776       0.784       0.799
+    CONF1            0.468       0.488       0.498       0.550       0.602       0.612       0.631
+    ANGM1            0.640       0.657       0.665       0.710       0.755       0.764       0.781
+
+ TAU2     BY
+    STRE2            0.925       0.932       0.936       0.955       0.975       0.978       0.986
+    IMPU2            0.355       0.377       0.388       0.447       0.505       0.517       0.539
+    OPTI2            0.696       0.712       0.719       0.760       0.801       0.808       0.824
+    CONF2            0.483       0.504       0.515       0.572       0.628       0.639       0.660
+    ANGM2            0.676       0.692       0.700       0.743       0.786       0.794       0.811
+
+ M_ACH    BY
+    ACH4_T1          0.643       0.659       0.667       0.710       0.754       0.762       0.778
+    ACH2_T1          0.432       0.455       0.466       0.526       0.585       0.597       0.619
+    ACH3_T1          0.655       0.671       0.679       0.722       0.764       0.773       0.789
+    ACH1_T1          0.442       0.465       0.477       0.540       0.603       0.615       0.639
+    ACH5_T1          0.748       0.761       0.767       0.802       0.836       0.843       0.856
+    ACH6_T1          0.566       0.587       0.597       0.652       0.706       0.717       0.737
+
+ C21      BY
+    STRE1            0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  BY
+    OPTI1            0.530       0.544       0.552       0.590       0.628       0.636       0.650
+    OPTI2            0.528       0.544       0.552       0.594       0.636       0.644       0.660
+
+ IS_IMPU  BY
+    IMPU1            0.706       0.719       0.727       0.764       0.801       0.808       0.821
+    IMPU2            0.703       0.717       0.724       0.761       0.798       0.805       0.819
+
+ IS_CONF  BY
+    CONF1            0.661       0.676       0.683       0.722       0.761       0.769       0.784
+    CONF2            0.673       0.687       0.695       0.732       0.770       0.778       0.792
+
+ IS_ANGM  BY
+    ANGM1            0.490       0.506       0.515       0.558       0.601       0.609       0.626
+    ANGM2            0.496       0.514       0.522       0.569       0.616       0.625       0.642
+
+ TAU2     ON
+    TAU1             0.891       0.911       0.921       0.975       1.028       1.039       1.059
+    C21              0.486       0.510       0.522       0.587       0.652       0.665       0.689
+
+ TAU1     ON
+    M_ACH            0.182       0.210       0.224       0.297       0.370       0.384       0.411
+
+ C21      ON
+    TAU1            -0.427      -0.388      -0.368      -0.265      -0.162      -0.143      -0.104
+    M_ACH           -0.079      -0.021       0.010       0.167       0.325       0.355       0.414
+    INTER           -0.571      -0.476      -0.427      -0.172       0.083       0.132       0.227
+    INTSE           -0.621      -0.533      -0.488      -0.253      -0.018       0.028       0.116
+
+ TAU1     ON
+    SAMPLE           0.165       0.216       0.243       0.382       0.521       0.547       0.599
+    GROUPER         -0.376      -0.313      -0.281      -0.114       0.053       0.085       0.148
+    GROUPSE         -0.083      -0.022       0.010       0.174       0.338       0.369       0.431
+
+ C21      ON
+    SAMPLE          -0.236      -0.157      -0.117       0.094       0.305       0.345       0.424
+    GROUPER          0.014       0.093       0.133       0.344       0.554       0.595       0.673
+    GROUPSE         -0.072       0.008       0.048       0.261       0.473       0.514       0.593
+
+ TAU1     WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_OPTI        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_IMPU        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_CONF        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_ANGM        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  WITH
+    IS_IMPU         -0.105      -0.071      -0.054       0.036       0.127       0.144       0.178
+    IS_CONF          0.425       0.450       0.463       0.530       0.597       0.610       0.635
+    IS_ANGM         -0.052      -0.015       0.004       0.103       0.201       0.220       0.257
+    M_ACH           -0.097      -0.061      -0.043       0.053       0.149       0.167       0.203
+
+ IS_IMPU  WITH
+    IS_CONF         -0.013       0.019       0.035       0.121       0.207       0.223       0.255
+    IS_ANGM          0.319       0.352       0.369       0.456       0.543       0.559       0.592
+    M_ACH            0.004       0.039       0.057       0.151       0.245       0.263       0.298
+
+ IS_CONF  WITH
+    IS_ANGM         -0.266      -0.230      -0.211      -0.114      -0.016       0.002       0.039
+    M_ACH           -0.065      -0.031      -0.014       0.075       0.164       0.181       0.215
+
+ IS_ANGM  WITH
+    M_ACH           -0.198      -0.160      -0.141      -0.041       0.060       0.079       0.116
+
+ ACH1_T1  WITH
+    ACH2_T1          0.413       0.436       0.448       0.510       0.573       0.585       0.608
+
+ Intercepts
+    STRE1            3.454       3.530       3.569       3.773       3.977       4.016       4.093
+    IMPU1            4.396       4.481       4.525       4.752       4.979       5.023       5.108
+    OPTI1            3.423       3.491       3.525       3.706       3.887       3.921       3.989
+    CONF1            3.684       3.757       3.794       3.990       4.185       4.222       4.295
+    ANGM1            3.722       3.798       3.836       4.037       4.239       4.277       4.353
+    STRE2            3.413       3.508       3.556       3.809       4.061       4.109       4.204
+    IMPU2            4.329       4.427       4.477       4.737       4.998       5.048       5.145
+    OPTI2            3.395       3.475       3.516       3.729       3.943       3.984       4.064
+    CONF2            3.714       3.794       3.834       4.046       4.257       4.298       4.377
+    ANGM2            3.730       3.823       3.870       4.119       4.367       4.415       4.508
+    ACH1_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.101
+    ACH2_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.100
+    ACH3_T1         -0.100      -0.076      -0.063       0.000       0.064       0.077       0.100
+    ACH4_T1         -0.100      -0.076      -0.064       0.000       0.064       0.077       0.101
+    ACH5_T1         -0.100      -0.076      -0.063       0.000       0.064       0.077       0.100
+    ACH6_T1         -0.100      -0.076      -0.064       0.000       0.064       0.076       0.100
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.299      -0.236      -0.204      -0.035       0.133       0.165       0.228
+
+ Variances
+    M_ACH            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_OPTI          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_IMPU          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_CONF          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_ANGM          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    STRE1            0.088       0.102       0.110       0.148       0.187       0.195       0.209
+    IMPU1            0.127       0.144       0.152       0.196       0.240       0.249       0.265
+    OPTI1            0.054       0.064       0.069       0.096       0.123       0.128       0.138
+    CONF1            0.098       0.112       0.120       0.159       0.197       0.205       0.219
+    ANGM1            0.126       0.142       0.150       0.194       0.237       0.246       0.262
+    STRE2            0.029       0.043       0.050       0.087       0.124       0.131       0.145
+    IMPU2            0.120       0.138       0.147       0.196       0.244       0.253       0.271
+    OPTI2            0.018       0.028       0.033       0.058       0.083       0.088       0.098
+    CONF2            0.059       0.074       0.081       0.121       0.161       0.168       0.183
+    ANGM2            0.076       0.089       0.096       0.132       0.168       0.175       0.188
+    ACH1_T1          0.601       0.627       0.640       0.708       0.776       0.789       0.815
+    ACH2_T1          0.625       0.649       0.661       0.724       0.786       0.798       0.822
+    ACH3_T1          0.382       0.406       0.417       0.479       0.541       0.552       0.576
+    ACH4_T1          0.399       0.422       0.434       0.495       0.556       0.568       0.591
+    ACH5_T1          0.271       0.291       0.302       0.357       0.412       0.423       0.444
+    ACH6_T1          0.464       0.490       0.504       0.575       0.646       0.660       0.686
+    TAU1             0.788       0.806       0.815       0.864       0.912       0.921       0.940
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.817       0.837       0.848       0.903       0.959       0.969       0.990
+
+
+PLOT INFORMATION
+
+The following plots are available:
+
+  Loop plots
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\emotionalresilience\lc_er_skills_
+
+     Beginning Time:  10:04:19
+        Ending Time:  10:04:19
+       Elapsed Time:  00:00:00
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen

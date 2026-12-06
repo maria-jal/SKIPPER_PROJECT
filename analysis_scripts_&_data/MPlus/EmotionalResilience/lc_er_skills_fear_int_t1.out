@@ -1,0 +1,1240 @@
+Mplus VERSION 8.9
+MUTHEN & MUTHEN
+10/28/2026  10:03 AM
+
+INPUT INSTRUCTIONS
+
+  TITLE: Latent state change model with indicator-specific factors (LSC-IS)
+
+  Emotional resilience skills - FEAR
+
+  Strong ME across time assumed
+
+  DATA: file = data.dat;
+
+  VARIABLE: NAMES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    opt1_t1 opt2_t1 opt3_t1 opt4_t1 opt5_t1 opt6_t1
+                    opt1_t2 opt2_t2 opt3_t2 opt4_t2 opt5_t2 opt6_t2
+                    stre1_t1 stre2_t1 stre3_t1 stre4_t1 stre5_t1 stre6_t1
+                    stre1_t2 stre2_t2 stre3_t2 stre4_t2 stre5_t2 stre6_t2
+                    angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1
+                    angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2
+                    impu1_t1 impu2_t1 impu3_t1 impu4_t1 impu5_t1 impu6_t1
+                    impu1_t2 impu2_t2 impu3_t2 impu4_t2 impu5_t2 impu6_t2
+                    conf1_t1 conf2_t1 conf3_t1 conf4_t1 conf5_t1 conf6_t1
+                    conf1_t2 conf2_t2 conf3_t2 conf4_t2 conf5_t2 conf6_t2
+                    LEAD1 CONV1 PERS1 EXPR1
+                    LEAD2 CONV2 PERS2 EXPR2
+                    lead1_t1 lead2_t1 lead3_t1 lead4_t1 lead5_t1 lead6_t1
+                    lead1_t2 lead2_t2 lead3_t2 lead4_t2 lead5_t2 lead6_t2
+                    conv1_t1 conv2_t1 conv3_t1 conv4_t1 conv5_t1 conv6_t1
+                    conv1_t2 conv2_t2 conv3_t2 conv4_t2 conv5_t2 conv6_t2
+                    expr1_t1 expr2_t1 expr3_t1 expr4_t1 expr5_t1 expr6_t1
+                    expr1_t2 expr2_t2 expr3_t2 expr4_t2 expr5_t2 expr6_t2
+                    pers1_t1 pers2_t1 pers3_t1 pers4_t1 pers5_t1 pers6_t1
+                    pers1_t2 pers2_t2 pers3_t2 pers4_t2 pers5_t2 pers6_t2
+                    ACH1_t1 ACH2_t1 ACH3_t1 ACH4_t1 ACH5_t1 ACH6_t1
+                    AFF1_t1 AFF2_t1 AFF3_t1 AFF4_t1 AFF5_t1 AFF6_t1
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1
+                    PW1_t1 PW2_t1 PW3_t1 PW4_t1 PW5_t1 PW6_t1;
+
+             MISSING = ALL (-999);
+
+             USEVARIABLES = groupER groupSE sample
+                    STRE1 IMPU1 OPTI1 CONF1 ANGM1
+                    STRE2 IMPU2 OPTI2 CONF2 ANGM2
+                    FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1;
+
+  DEFINE:   standardize FEAR1_t1 FEAR2_t1 FEAR3_t1 FEAR4_t1 FEAR5_t1 FEAR6_t1;
+
+  ANALYSIS: ESTIMATOR = MLR;
+            TYPE = RANDOM;
+            ALGORITHM = INTEGRATION;
+
+  MODEL:
+  TAU1 by STRE1
+          IMPU1 (a)
+          OPTI1 (b)
+          CONF1 (c)
+          ANGM1 (d);
+  TAU2 by STRE2
+          IMPU2 (a)
+          OPTI2 (b)
+          CONF2 (c)
+          ANGM2 (d);
+
+  M_FEAR by FEAR1_t1
+         FEAR2_t1
+         FEAR3_t1
+         FEAR4_t1
+         FEAR5_t1
+         FEAR6_t1;
+
+  TAU1*; ! latent state factor variance estimated at Time 1
+  [TAU1@0]; ! latent state factor mean fixed to zero at Time 1
+
+  ! define change score variable
+  C21 by STRE1@0;
+  TAU2 on TAU1@1 C21@1;
+  TAU2@0;
+
+  ! define interaction
+  intER | M_FEAR XWITH groupER;
+  intSE | M_FEAR XWITH groupSE;
+
+  ! change score regression on previous states with slope coefficient gamma1t
+  TAU1 on sample groupER groupSE M_FEAR;
+  C21 on TAU1 (gamma12);
+  C21 on sample
+         groupER (b1)
+         groupSE (b2)
+         M_FEAR (b3)
+         intER (b4)
+         intSE (b5);
+
+  ! latent intercepts gamma0t
+  [C21*] (gamma02);
+
+  C21* ;! latent change factor residual variances
+
+  ! intercepts are set equal across time for the same variable
+  [STRE1 STRE2] (k);
+  [IMPU1 IMPU2] (f);
+  [OPTI1 OPTI2] (g);
+  [CONF1 CONF2] (h);
+  [ANGM1 ANGM2] (i);
+
+  ! measurement error variances
+  STRE1 IMPU1 OPTI1 CONF1 ANGM1;
+  STRE2 IMPU2 OPTI2 CONF2 ANGM2;
+
+
+  ! indicator-specific (IS) factors
+  IS_OPTI by OPTI1@1 OPTI2@1;
+  IS_IMPU by IMPU1@1 IMPU2@1;
+  IS_CONF by CONF1@1 CONF2@1;
+  IS_ANGM by ANGM1@1 ANGM2@1;
+
+  ! state and IS factors are by definition uncorrelated
+  TAU1-TAU2 C21 with IS_OPTI@0 IS_IMPU@0 IS_CONF@0 IS_ANGM@0;
+
+  ! covariances
+  FEAR3_t1 with FEAR5_t1;
+
+  IS_OPTI with IS_IMPU IS_CONF IS_ANGM;
+  IS_IMPU with IS_CONF IS_ANGM;
+  IS_CONF with IS_ANGM;
+
+
+  MODEL CONSTRAINT:
+          PLOT(lineCG lineER lineSE);
+          LOOP(ACHVAL,-2,2,0.1);
+          lineCG = gamma02 + b3*ACHVAL;
+          lineER = gamma02 + b1 + (b3+b4)*ACHVAL;
+          lineSE = gamma02 + b2 + (b3+b5)*ACHVAL;
+
+  PLOT:
+          TYPE = plot2;
+
+  OUTPUT: SAMPSTAT STDY CINTERVAL;
+
+
+
+*** WARNING
+  Data set contains cases with missing on x-variables.
+  These cases were not included in the analysis.
+  Number of cases with missing on x-variables:  251
+*** WARNING
+  Data set contains cases with missing on all variables except
+  x-variables.  These cases were not included in the analysis.
+  Number of cases with missing on all variables except x-variables:  27
+   2 WARNING(S) FOUND IN THE INPUT INSTRUCTIONS
+
+
+
+Latent state change model with indicator-specific factors (LSC-IS)
+
+Emotional resilience skills - FEAR
+
+Strong ME across time assumed
+
+SUMMARY OF ANALYSIS
+
+Number of groups                                                 1
+Number of observations                                         680
+
+Number of dependent variables                                   16
+Number of independent variables                                  3
+Number of continuous latent variables                           10
+
+Observed dependent variables
+
+  Continuous
+   STRE1       IMPU1       OPTI1       CONF1       ANGM1       STRE2
+   IMPU2       OPTI2       CONF2       ANGM2       FEAR1_T1    FEAR2_T1
+   FEAR3_T1    FEAR4_T1    FEAR5_T1    FEAR6_T1
+
+Observed independent variables
+   GROUPER     GROUPSE     SAMPLE
+
+Continuous latent variables
+   TAU1        TAU2        M_FEAR      C21         IS_OPTI     IS_IMPU
+   IS_CONF     IS_ANGM     INTER       INTSE
+
+
+Estimator                                                      MLR
+Information matrix                                        OBSERVED
+Optimization Specifications for the Quasi-Newton Algorithm for
+Continuous Outcomes
+  Maximum number of iterations                                 100
+  Convergence criterion                                  0.100D-05
+Optimization Specifications for the EM Algorithm
+  Maximum number of iterations                                 500
+  Convergence criteria
+    Loglikelihood change                                 0.100D-02
+    Relative loglikelihood change                        0.100D-05
+    Derivative                                           0.100D-02
+Optimization Specifications for the M step of the EM Algorithm for
+Categorical Latent variables
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+Optimization Specifications for the M step of the EM Algorithm for
+Censored, Binary or Ordered Categorical (Ordinal), Unordered
+Categorical (Nominal) and Count Outcomes
+  Number of M step iterations                                    1
+  M step convergence criterion                           0.100D-02
+  Basis for M step termination                           ITERATION
+  Maximum value for logit thresholds                            15
+  Minimum value for logit thresholds                           -15
+  Minimum expected cell size for chi-square              0.100D-01
+Maximum number of iterations for H1                           2000
+Convergence criterion for H1                             0.100D-03
+Optimization algorithm                                         EMA
+Integration Specifications
+  Type                                                    STANDARD
+  Number of integration points                                  15
+  Dimensions of numerical integration                            1
+  Adaptive quadrature                                           ON
+Cholesky                                                       OFF
+
+Input data file(s)
+  data.dat
+Input data format  FREE
+
+
+SUMMARY OF DATA
+
+     Number of missing data patterns             8
+
+
+COVARIANCE COVERAGE OF DATA
+
+Minimum covariance coverage value   0.100
+
+
+     PROPORTION OF DATA PRESENT FOR Y
+
+
+           Covariance Coverage
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+ STRE1          0.978
+ IMPU1          0.978         0.978
+ OPTI1          0.978         0.978         0.978
+ CONF1          0.978         0.978         0.978         0.978
+ ANGM1          0.978         0.978         0.978         0.978         0.978
+ STRE2          0.546         0.546         0.546         0.546         0.546
+ IMPU2          0.543         0.543         0.543         0.543         0.543
+ OPTI2          0.546         0.546         0.546         0.546         0.546
+ CONF2          0.543         0.543         0.543         0.543         0.543
+ ANGM2          0.543         0.543         0.543         0.543         0.543
+ FEAR1_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR2_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR3_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR4_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR5_T1       0.969         0.969         0.969         0.969         0.969
+ FEAR6_T1       0.969         0.969         0.969         0.969         0.969
+ GROUPER        0.978         0.978         0.978         0.978         0.978
+ GROUPSE        0.978         0.978         0.978         0.978         0.978
+ SAMPLE         0.978         0.978         0.978         0.978         0.978
+
+
+           Covariance Coverage
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+ STRE2          0.566
+ IMPU2          0.563         0.563
+ OPTI2          0.566         0.563         0.566
+ CONF2          0.563         0.563         0.563         0.563
+ ANGM2          0.563         0.563         0.563         0.563         0.563
+ FEAR1_T1       0.544         0.541         0.544         0.541         0.541
+ FEAR2_T1       0.544         0.541         0.544         0.541         0.541
+ FEAR3_T1       0.544         0.541         0.544         0.541         0.541
+ FEAR4_T1       0.544         0.541         0.544         0.541         0.541
+ FEAR5_T1       0.544         0.541         0.544         0.541         0.541
+ FEAR6_T1       0.544         0.541         0.544         0.541         0.541
+ GROUPER        0.566         0.563         0.566         0.563         0.563
+ GROUPSE        0.566         0.563         0.566         0.563         0.563
+ SAMPLE         0.566         0.563         0.566         0.563         0.563
+
+
+           Covariance Coverage
+              FEAR1_T1      FEAR2_T1      FEAR3_T1      FEAR4_T1      FEAR5_T1
+              ________      ________      ________      ________      ________
+ FEAR1_T1       0.972
+ FEAR2_T1       0.972         0.972
+ FEAR3_T1       0.972         0.972         0.972
+ FEAR4_T1       0.972         0.972         0.972         0.972
+ FEAR5_T1       0.972         0.972         0.972         0.972         0.972
+ FEAR6_T1       0.972         0.972         0.972         0.972         0.972
+ GROUPER        0.972         0.972         0.972         0.972         0.972
+ GROUPSE        0.972         0.972         0.972         0.972         0.972
+ SAMPLE         0.972         0.972         0.972         0.972         0.972
+
+
+           Covariance Coverage
+              FEAR6_T1      GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+ FEAR6_T1       0.972
+ GROUPER        0.972         1.000
+ GROUPSE        0.972         1.000         1.000
+ SAMPLE         0.972         1.000         1.000         1.000
+
+
+SAMPLE STATISTICS
+
+
+     ESTIMATED SAMPLE STATISTICS
+
+
+           Means
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+                2.973         3.130         3.075         3.211         3.254
+
+
+           Means
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+                3.049         3.199         3.125         3.275         3.322
+
+
+           Means
+              FEAR1_T1      FEAR2_T1      FEAR3_T1      FEAR4_T1      FEAR5_T1
+              ________      ________      ________      ________      ________
+               -0.003        -0.001        -0.006         0.001        -0.003
+
+
+           Means
+              FEAR6_T1      GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+               -0.002         0.340         0.400        -0.185
+
+
+           Covariances
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+ STRE1          0.633
+ IMPU1          0.207         0.425
+ OPTI1          0.448         0.177         0.683
+ CONF1          0.335         0.156         0.426         0.645
+ ANGM1          0.414         0.269         0.375         0.212         0.651
+ STRE2          0.480         0.169         0.388         0.278         0.354
+ IMPU2          0.205         0.324         0.175         0.168         0.227
+ OPTI2          0.380         0.149         0.550         0.372         0.295
+ CONF2          0.293         0.134         0.378         0.513         0.191
+ ANGM2          0.367         0.247         0.327         0.199         0.477
+ FEAR1_T1      -0.323        -0.064        -0.269        -0.268        -0.155
+ FEAR2_T1      -0.229        -0.053        -0.236        -0.215        -0.087
+ FEAR3_T1      -0.256        -0.061        -0.260        -0.301        -0.111
+ FEAR4_T1      -0.292        -0.054        -0.270        -0.146        -0.194
+ FEAR5_T1      -0.243        -0.106        -0.225        -0.205        -0.163
+ FEAR6_T1      -0.317        -0.047        -0.283        -0.238        -0.186
+ GROUPER       -0.037        -0.022        -0.024         0.009        -0.055
+ GROUPSE        0.045         0.020         0.013        -0.005         0.042
+ SAMPLE         0.065         0.025         0.045         0.021         0.061
+
+
+           Covariances
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+ STRE2          0.638
+ IMPU2          0.247         0.439
+ OPTI2          0.474         0.227         0.675
+ CONF2          0.334         0.202         0.456         0.637
+ ANGM2          0.452         0.294         0.382         0.238         0.634
+ FEAR1_T1      -0.251        -0.057        -0.246        -0.228        -0.147
+ FEAR2_T1      -0.190        -0.075        -0.171        -0.137        -0.080
+ FEAR3_T1      -0.171        -0.045        -0.228        -0.272        -0.100
+ FEAR4_T1      -0.224        -0.039        -0.220        -0.105        -0.174
+ FEAR5_T1      -0.226        -0.061        -0.183        -0.183        -0.147
+ FEAR6_T1      -0.267        -0.045        -0.236        -0.188        -0.184
+ GROUPER       -0.017        -0.011         0.006         0.018        -0.034
+ GROUPSE        0.049         0.025         0.007        -0.011         0.050
+ SAMPLE         0.075         0.042         0.035         0.011         0.058
+
+
+           Covariances
+              FEAR1_T1      FEAR2_T1      FEAR3_T1      FEAR4_T1      FEAR5_T1
+              ________      ________      ________      ________      ________
+ FEAR1_T1       0.999
+ FEAR2_T1       0.485         0.999
+ FEAR3_T1       0.420         0.395         1.000
+ FEAR4_T1       0.396         0.425         0.406         0.998
+ FEAR5_T1       0.401         0.406         0.586         0.428         1.000
+ FEAR6_T1       0.481         0.473         0.469         0.527         0.469
+ GROUPER       -0.013        -0.005        -0.058        -0.007        -0.041
+ GROUPSE       -0.003         0.008         0.049        -0.003         0.051
+ SAMPLE        -0.054        -0.035        -0.030        -0.050        -0.066
+
+
+           Covariances
+              FEAR6_T1      GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+ FEAR6_T1       0.998
+ GROUPER       -0.020         0.224
+ GROUPSE       -0.006        -0.136         0.240
+ SAMPLE        -0.035        -0.008         0.004         0.216
+
+
+           Correlations
+              STRE1         IMPU1         OPTI1         CONF1         ANGM1
+              ________      ________      ________      ________      ________
+ STRE1          1.000
+ IMPU1          0.400         1.000
+ OPTI1          0.681         0.329         1.000
+ CONF1          0.525         0.298         0.642         1.000
+ ANGM1          0.645         0.511         0.561         0.327         1.000
+ STRE2          0.756         0.325         0.588         0.433         0.550
+ IMPU2          0.390         0.750         0.319         0.316         0.425
+ OPTI2          0.582         0.278         0.810         0.564         0.444
+ CONF2          0.462         0.258         0.574         0.800         0.296
+ ANGM2          0.580         0.477         0.497         0.311         0.743
+ FEAR1_T1      -0.407        -0.099        -0.326        -0.334        -0.192
+ FEAR2_T1      -0.288        -0.081        -0.285        -0.267        -0.108
+ FEAR3_T1      -0.322        -0.094        -0.315        -0.375        -0.138
+ FEAR4_T1      -0.367        -0.083        -0.327        -0.182        -0.241
+ FEAR5_T1      -0.305        -0.162        -0.272        -0.255        -0.201
+ FEAR6_T1      -0.399        -0.072        -0.342        -0.296        -0.231
+ GROUPER       -0.097        -0.072        -0.061         0.024        -0.144
+ GROUPSE        0.116         0.062         0.033        -0.013         0.106
+ SAMPLE         0.175         0.084         0.116         0.056         0.162
+
+
+           Correlations
+              STRE2         IMPU2         OPTI2         CONF2         ANGM2
+              ________      ________      ________      ________      ________
+ STRE2          1.000
+ IMPU2          0.468         1.000
+ OPTI2          0.722         0.416         1.000
+ CONF2          0.524         0.382         0.695         1.000
+ ANGM2          0.711         0.557         0.584         0.375         1.000
+ FEAR1_T1      -0.315        -0.086        -0.300        -0.286        -0.185
+ FEAR2_T1      -0.237        -0.113        -0.209        -0.171        -0.100
+ FEAR3_T1      -0.214        -0.068        -0.277        -0.341        -0.125
+ FEAR4_T1      -0.281        -0.059        -0.268        -0.131        -0.219
+ FEAR5_T1      -0.283        -0.092        -0.223        -0.229        -0.185
+ FEAR6_T1      -0.335        -0.068        -0.287        -0.236        -0.231
+ GROUPER       -0.046        -0.036         0.015         0.048        -0.091
+ GROUPSE        0.124         0.078         0.017        -0.029         0.127
+ SAMPLE         0.203         0.135         0.092         0.029         0.157
+
+
+           Correlations
+              FEAR1_T1      FEAR2_T1      FEAR3_T1      FEAR4_T1      FEAR5_T1
+              ________      ________      ________      ________      ________
+ FEAR1_T1       1.000
+ FEAR2_T1       0.486         1.000
+ FEAR3_T1       0.420         0.395         1.000
+ FEAR4_T1       0.397         0.425         0.406         1.000
+ FEAR5_T1       0.401         0.406         0.587         0.428         1.000
+ FEAR6_T1       0.482         0.474         0.469         0.528         0.469
+ GROUPER       -0.028        -0.011        -0.123        -0.015        -0.087
+ GROUPSE       -0.006         0.016         0.100        -0.005         0.104
+ SAMPLE        -0.117        -0.075        -0.065        -0.108        -0.142
+
+
+           Correlations
+              FEAR6_T1      GROUPER       GROUPSE       SAMPLE
+              ________      ________      ________      ________
+ FEAR6_T1       1.000
+ GROUPER       -0.042         1.000
+ GROUPSE       -0.013        -0.586         1.000
+ SAMPLE        -0.075        -0.038         0.016         1.000
+
+
+     MAXIMUM LOG-LIKELIHOOD VALUE FOR THE UNRESTRICTED (H1) MODEL IS -10209.559
+
+
+UNIVARIATE SAMPLE STATISTICS
+
+
+     UNIVARIATE HIGHER-ORDER MOMENT DESCRIPTIVE STATISTICS
+
+         Variable/         Mean/     Skewness/   Minimum/ % with                Percentiles
+        Sample Size      Variance    Kurtosis    Maximum  Min/Max      20%/60%    40%/80%    Median
+
+     STRE1                 2.975       0.103       1.000    0.75%       2.167      2.667      3.000
+             665.000       0.637      -0.209       5.000    1.05%       3.167      3.667
+     IMPU1                 3.135      -0.020       1.000    0.15%       2.667      3.000      3.167
+             665.000       0.425       0.147       5.000    0.30%       3.333      3.667
+     OPTI1                 3.077       0.130       1.000    0.75%       2.333      2.833      3.000
+             665.000       0.689      -0.401       5.000    0.90%       3.167      3.833
+     CONF1                 3.208      -0.109       1.000    0.60%       2.500      3.000      3.167
+             665.000       0.645      -0.295       5.000    1.95%       3.500      3.833
+     ANGM1                 3.259       0.037       1.000    0.45%       2.500      3.000      3.167
+             665.000       0.654      -0.350       5.000    3.01%       3.500      4.000
+     STRE2                 2.999       0.159       1.000    1.56%       2.333      2.833      3.000
+             385.000       0.616      -0.018       5.000    1.56%       3.000      3.667
+     IMPU2                 3.188       0.144       1.000    0.26%       2.667      3.000      3.167
+             383.000       0.439      -0.019       5.000    1.04%       3.333      3.833
+     OPTI2                 3.098       0.147       1.000    1.04%       2.333      2.833      3.000
+             385.000       0.673      -0.298       5.000    1.30%       3.250      3.833
+     CONF2                 3.281      -0.092       1.000    0.26%       2.667      3.000      3.333
+             383.000       0.645      -0.322       5.000    2.35%       3.500      4.000
+     ANGM2                 3.281      -0.151       1.000    1.04%       2.667      3.000      3.167
+             383.000       0.622       0.077       5.000    2.61%       3.500      4.000
+     FEAR1_T1              0.000      -0.553      -2.713    1.66%      -1.099     -0.292     -0.292
+             661.000       1.000      -0.278       1.322   19.36%       0.515      0.515
+     FEAR2_T1              0.000      -0.565      -2.879    1.51%      -0.313     -0.313     -0.313
+             661.000       1.000       0.003       1.398   17.10%       0.542      0.542
+     FEAR3_T1              0.000      -0.287      -2.173    4.08%      -0.731     -0.010     -0.010
+             661.000       1.000      -0.765       1.433   16.34%       0.711      0.711
+     FEAR4_T1              0.000      -0.331      -2.616    1.66%      -0.946     -0.111     -0.111
+             661.000       1.000      -0.369       1.559   13.16%      -0.111      0.724
+     FEAR5_T1              0.000      -0.615      -2.322    4.99%      -0.857     -0.124     -0.124
+             661.000       1.000      -0.316       1.341   16.34%       0.609      0.609
+     FEAR6_T1              0.000       0.192      -1.825    6.05%      -1.026     -0.226     -0.226
+             661.000       1.000      -0.638       2.172    4.08%       0.573      0.573
+     GROUPER               0.340       0.677       0.000   66.03%       0.000      0.000      0.000
+             680.000       0.224      -1.542       1.000   33.97%       0.000      1.000
+     GROUPSE               0.400       0.408       0.000   60.00%       0.000      0.000      0.000
+             680.000       0.240      -1.833       1.000   40.00%       0.000      1.000
+     SAMPLE               -0.185       0.798      -0.500   68.53%      -0.500     -0.500     -0.500
+             680.000       0.216      -1.363       0.500   31.47%      -0.500      0.500
+
+
+THE MODEL ESTIMATION TERMINATED NORMALLY
+
+
+
+MODEL FIT INFORMATION
+
+Number of Free Parameters                       66
+
+Loglikelihood
+
+          H0 Value                       -9115.101
+          H0 Scaling Correction Factor      1.1785
+            for MLR
+
+Information Criteria
+
+          Akaike (AIC)                   18362.203
+          Bayesian (BIC)                 18660.661
+          Sample-Size Adjusted BIC       18451.103
+            (n* = (n + 2) / 24)
+
+
+
+MODEL RESULTS
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    STRE1              1.000      0.000    999.000    999.000
+    IMPU1              0.481      0.037     13.110      0.000
+    OPTI1              0.831      0.042     19.971      0.000
+    CONF1              0.577      0.048     12.060      0.000
+    ANGM1              0.835      0.037     22.530      0.000
+
+ TAU2     BY
+    STRE2              1.000      0.000    999.000    999.000
+    IMPU2              0.481      0.037     13.110      0.000
+    OPTI2              0.831      0.042     19.971      0.000
+    CONF2              0.577      0.048     12.060      0.000
+    ANGM2              0.835      0.037     22.530      0.000
+
+ M_FEAR   BY
+    FEAR1_T1           1.000      0.000    999.000    999.000
+    FEAR2_T1           0.962      0.069     13.898      0.000
+    FEAR3_T1           0.933      0.070     13.269      0.000
+    FEAR4_T1           0.980      0.076     12.938      0.000
+    FEAR5_T1           0.920      0.077     11.950      0.000
+    FEAR6_T1           1.118      0.081     13.841      0.000
+
+ C21      BY
+    STRE1              0.000      0.000    999.000    999.000
+
+ IS_OPTI  BY
+    OPTI1              1.000      0.000    999.000    999.000
+    OPTI2              1.000      0.000    999.000    999.000
+
+ IS_IMPU  BY
+    IMPU1              1.000      0.000    999.000    999.000
+    IMPU2              1.000      0.000    999.000    999.000
+
+ IS_CONF  BY
+    CONF1              1.000      0.000    999.000    999.000
+    CONF2              1.000      0.000    999.000    999.000
+
+ IS_ANGM  BY
+    ANGM1              1.000      0.000    999.000    999.000
+    ANGM2              1.000      0.000    999.000    999.000
+
+ TAU2       ON
+    TAU1               1.000      0.000    999.000    999.000
+    C21                1.000      0.000    999.000    999.000
+
+ TAU1       ON
+    M_FEAR            -0.608      0.055    -11.118      0.000
+
+ C21        ON
+    TAU1              -0.137      0.058     -2.366      0.018
+    M_FEAR            -0.020      0.082     -0.240      0.810
+    INTER              0.062      0.103      0.598      0.550
+    INTSE              0.072      0.091      0.788      0.431
+
+ TAU1       ON
+    SAMPLE             0.209      0.058      3.579      0.000
+    GROUPER           -0.145      0.071     -2.047      0.041
+    GROUPSE            0.118      0.066      1.781      0.075
+
+ C21        ON
+    SAMPLE             0.051      0.056      0.906      0.365
+    GROUPER            0.156      0.059      2.635      0.008
+    GROUPSE            0.110      0.058      1.880      0.060
+
+ TAU1     WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ C21      WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ IS_OPTI  WITH
+    IS_IMPU            0.011      0.014      0.803      0.422
+    IS_CONF            0.151      0.018      8.546      0.000
+    IS_ANGM            0.025      0.014      1.778      0.075
+    M_FEAR            -0.023      0.022     -1.025      0.305
+
+ IS_IMPU  WITH
+    IS_CONF            0.035      0.016      2.231      0.026
+    IS_ANGM            0.110      0.016      6.806      0.000
+    M_FEAR             0.072      0.021      3.499      0.000
+
+ IS_CONF  WITH
+    IS_ANGM           -0.031      0.016     -1.964      0.050
+    M_FEAR            -0.057      0.027     -2.129      0.033
+
+ IS_ANGM  WITH
+    M_FEAR             0.069      0.020      3.392      0.001
+
+ FEAR3_T1 WITH
+    FEAR5_T1           0.198      0.033      6.011      0.000
+
+ Intercepts
+    STRE1              3.011      0.057     53.023      0.000
+    IMPU1              3.159      0.033     94.453      0.000
+    OPTI1              3.103      0.051     60.360      0.000
+    CONF1              3.243      0.041     78.647      0.000
+    ANGM1              3.287      0.051     63.993      0.000
+    STRE2              3.011      0.057     53.023      0.000
+    IMPU2              3.159      0.033     94.453      0.000
+    OPTI2              3.103      0.051     60.360      0.000
+    CONF2              3.243      0.041     78.647      0.000
+    ANGM2              3.287      0.051     63.993      0.000
+    FEAR1_T1          -0.003      0.039     -0.073      0.941
+    FEAR2_T1          -0.003      0.039     -0.071      0.944
+    FEAR3_T1          -0.003      0.039     -0.069      0.945
+    FEAR4_T1          -0.003      0.039     -0.072      0.943
+    FEAR5_T1          -0.003      0.039     -0.068      0.946
+    FEAR6_T1          -0.003      0.039     -0.082      0.934
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.014      0.045     -0.309      0.757
+
+ Variances
+    M_FEAR             0.452      0.052      8.653      0.000
+    IS_OPTI            0.241      0.020     12.070      0.000
+    IS_IMPU            0.263      0.021     12.765      0.000
+    IS_CONF            0.341      0.025     13.782      0.000
+    IS_ANGM            0.212      0.021     10.269      0.000
+
+ Residual Variances
+    STRE1              0.090      0.014      6.520      0.000
+    IMPU1              0.086      0.012      6.964      0.000
+    OPTI1              0.068      0.011      6.276      0.000
+    CONF1              0.104      0.016      6.443      0.000
+    ANGM1              0.124      0.018      7.004      0.000
+    STRE2              0.057      0.014      4.107      0.000
+    IMPU2              0.082      0.014      5.811      0.000
+    OPTI2              0.042      0.011      3.777      0.000
+    CONF2              0.080      0.016      4.959      0.000
+    ANGM2              0.085      0.015      5.738      0.000
+    FEAR1_T1           0.550      0.045     12.136      0.000
+    FEAR2_T1           0.581      0.055     10.650      0.000
+    FEAR3_T1           0.606      0.039     15.337      0.000
+    FEAR4_T1           0.565      0.042     13.333      0.000
+    FEAR5_T1           0.617      0.050     12.350      0.000
+    FEAR6_T1           0.434      0.036     12.059      0.000
+    TAU1               0.348      0.031     11.120      0.000
+    TAU2               0.000      0.000    999.000    999.000
+    C21                0.173      0.022      7.958      0.000
+
+
+QUALITY OF NUMERICAL RESULTS
+
+     Condition Number for the Information Matrix              0.799E-05
+       (ratio of smallest to largest eigenvalue)
+
+
+STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                                                    Two-Tailed
+                    Estimate       S.E.  Est./S.E.    P-Value
+
+ TAU1     BY
+    STRE1              0.926      0.012     76.401      0.000
+    IMPU1              0.537      0.039     13.864      0.000
+    OPTI1              0.726      0.029     25.310      0.000
+    CONF1              0.519      0.039     13.450      0.000
+    ANGM1              0.764      0.031     24.698      0.000
+
+ TAU2     BY
+    STRE2              0.953      0.012     81.018      0.000
+    IMPU2              0.544      0.038     14.288      0.000
+    OPTI2              0.750      0.028     26.509      0.000
+    CONF2              0.541      0.042     12.888      0.000
+    ANGM2              0.788      0.027     29.185      0.000
+
+ M_FEAR   BY
+    FEAR1_T1           0.671      0.031     21.431      0.000
+    FEAR2_T1           0.647      0.037     17.565      0.000
+    FEAR3_T1           0.627      0.030     20.872      0.000
+    FEAR4_T1           0.659      0.030     21.625      0.000
+    FEAR5_T1           0.618      0.036     17.245      0.000
+    FEAR6_T1           0.752      0.025     30.125      0.000
+
+ C21      BY
+    STRE1              0.000      0.000    999.000    999.000
+
+ IS_OPTI  BY
+    OPTI1              0.586      0.024     24.751      0.000
+    OPTI2              0.591      0.026     22.672      0.000
+
+ IS_IMPU  BY
+    IMPU1              0.781      0.024     32.670      0.000
+    IMPU2              0.772      0.023     32.841      0.000
+
+ IS_CONF  BY
+    CONF1              0.716      0.024     30.274      0.000
+    CONF2              0.729      0.023     32.183      0.000
+
+ IS_ANGM  BY
+    ANGM1              0.575      0.028     20.471      0.000
+    ANGM2              0.579      0.029     19.876      0.000
+
+ TAU2       ON
+    TAU1               0.976      0.034     29.054      0.000
+    C21                0.581      0.038     15.155      0.000
+
+ TAU1       ON
+    M_FEAR            -0.558      0.041    -13.602      0.000
+
+ C21        ON
+    TAU1              -0.230      0.096     -2.399      0.016
+    M_FEAR            -0.030      0.125     -0.241      0.810
+    INTER              0.095      0.158      0.602      0.547
+    INTSE              0.110      0.140      0.787      0.431
+
+ TAU1       ON
+    SAMPLE             0.285      0.079      3.594      0.000
+    GROUPER           -0.197      0.096     -2.050      0.040
+    GROUPSE            0.161      0.090      1.790      0.073
+
+ C21        ON
+    SAMPLE             0.117      0.130      0.897      0.370
+    GROUPER            0.357      0.129      2.763      0.006
+    GROUPSE            0.251      0.131      1.920      0.055
+
+ TAU1     WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ TAU2     WITH
+    IS_OPTI          999.000    999.000    999.000    999.000
+    IS_IMPU          999.000    999.000    999.000    999.000
+    IS_CONF          999.000    999.000    999.000    999.000
+    IS_ANGM          999.000    999.000    999.000    999.000
+
+ C21      WITH
+    IS_OPTI            0.000      0.000    999.000    999.000
+    IS_IMPU            0.000      0.000    999.000    999.000
+    IS_CONF            0.000      0.000    999.000    999.000
+    IS_ANGM            0.000      0.000    999.000    999.000
+
+ IS_OPTI  WITH
+    IS_IMPU            0.044      0.055      0.803      0.422
+    IS_CONF            0.527      0.041     12.764      0.000
+    IS_ANGM            0.110      0.060      1.834      0.067
+    M_FEAR            -0.069      0.067     -1.021      0.307
+
+ IS_IMPU  WITH
+    IS_CONF            0.118      0.052      2.246      0.025
+    IS_ANGM            0.464      0.052      8.937      0.000
+    M_FEAR             0.209      0.057      3.661      0.000
+
+ IS_CONF  WITH
+    IS_ANGM           -0.117      0.059     -1.985      0.047
+    M_FEAR            -0.146      0.067     -2.184      0.029
+
+ IS_ANGM  WITH
+    M_FEAR             0.221      0.061      3.645      0.000
+
+ FEAR3_T1 WITH
+    FEAR5_T1           0.324      0.045      7.168      0.000
+
+ Intercepts
+    STRE1              3.801      0.118     32.201      0.000
+    IMPU1              4.811      0.139     34.568      0.000
+    OPTI1              3.701      0.106     34.920      0.000
+    CONF1              3.977      0.116     34.234      0.000
+    ANGM1              4.106      0.123     33.442      0.000
+    STRE2              3.822      0.149     25.589      0.000
+    IMPU2              4.755      0.160     29.739      0.000
+    OPTI2              3.732      0.128     29.111      0.000
+    CONF2              4.047      0.126     32.077      0.000
+    ANGM2              4.132      0.150     27.632      0.000
+    FEAR1_T1          -0.003      0.039     -0.074      0.941
+    FEAR2_T1          -0.003      0.039     -0.071      0.944
+    FEAR3_T1          -0.003      0.039     -0.069      0.945
+    FEAR4_T1          -0.003      0.039     -0.072      0.943
+    FEAR5_T1          -0.003      0.039     -0.068      0.946
+    FEAR6_T1          -0.003      0.039     -0.082      0.934
+    TAU1               0.000      0.000    999.000    999.000
+    C21               -0.032      0.103     -0.311      0.756
+
+ Variances
+    M_FEAR             1.000      0.000    999.000    999.000
+    IS_OPTI            1.000      0.000    999.000    999.000
+    IS_IMPU            1.000      0.000    999.000    999.000
+    IS_CONF            1.000      0.000    999.000    999.000
+    IS_ANGM            1.000      0.000    999.000    999.000
+
+ Residual Variances
+    STRE1              0.143      0.022      6.395      0.000
+    IMPU1              0.199      0.028      7.191      0.000
+    OPTI1              0.096      0.016      6.039      0.000
+    CONF1              0.157      0.023      6.721      0.000
+    ANGM1              0.194      0.027      7.057      0.000
+    STRE2              0.092      0.022      4.081      0.000
+    IMPU2              0.186      0.028      6.605      0.000
+    OPTI2              0.061      0.015      3.952      0.000
+    CONF2              0.125      0.024      5.151      0.000
+    ANGM2              0.134      0.022      6.112      0.000
+    FEAR1_T1           0.549      0.042     13.055      0.000
+    FEAR2_T1           0.582      0.048     12.218      0.000
+    FEAR3_T1           0.606      0.038     16.077      0.000
+    FEAR4_T1           0.566      0.040     14.075      0.000
+    FEAR5_T1           0.618      0.044     13.924      0.000
+    FEAR6_T1           0.434      0.038     11.561      0.000
+    TAU1               0.647      0.045     14.460      0.000
+    TAU2             999.000    999.000    999.000    999.000
+    C21                0.909      0.033     27.937      0.000
+
+
+R-SQUARE
+
+    Observed                                        Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    STRE1              0.857      0.022     38.200      0.000
+    IMPU1              0.801      0.028     28.876      0.000
+    OPTI1              0.904      0.016     56.546      0.000
+    CONF1              0.843      0.023     36.167      0.000
+    ANGM1              0.806      0.027     29.412      0.000
+    STRE2              0.908      0.022     40.509      0.000
+    IMPU2              0.814      0.028     28.822      0.000
+    OPTI2              0.939      0.015     60.772      0.000
+    CONF2              0.875      0.024     36.029      0.000
+    ANGM2              0.866      0.022     39.605      0.000
+    FEAR1_T1           0.451      0.042     10.716      0.000
+    FEAR2_T1           0.418      0.048      8.783      0.000
+    FEAR3_T1           0.394      0.038     10.436      0.000
+    FEAR4_T1           0.434      0.040     10.813      0.000
+    FEAR5_T1           0.382      0.044      8.622      0.000
+    FEAR6_T1           0.566      0.038     15.062      0.000
+
+     Latent                                         Two-Tailed
+    Variable        Estimate       S.E.  Est./S.E.    P-Value
+
+    TAU1               0.353      0.045      7.900      0.000
+    TAU2               1.000    999.000    999.000    999.000
+    C21                0.091      0.033      2.801      0.005
+
+
+CONFIDENCE INTERVALS OF MODEL RESULTS
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    STRE1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IMPU1            0.387       0.409       0.421       0.481       0.541       0.553       0.576
+    OPTI1            0.723       0.749       0.762       0.831       0.899       0.912       0.938
+    CONF1            0.454       0.483       0.498       0.577       0.656       0.671       0.701
+    ANGM1            0.739       0.762       0.774       0.835       0.895       0.907       0.930
+
+ TAU2     BY
+    STRE2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IMPU2            0.387       0.409       0.421       0.481       0.541       0.553       0.576
+    OPTI2            0.723       0.749       0.762       0.831       0.899       0.912       0.938
+    CONF2            0.454       0.483       0.498       0.577       0.656       0.671       0.701
+    ANGM2            0.739       0.762       0.774       0.835       0.895       0.907       0.930
+
+ M_FEAR   BY
+    FEAR1_T1         1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    FEAR2_T1         0.783       0.826       0.848       0.962       1.075       1.097       1.140
+    FEAR3_T1         0.752       0.795       0.817       0.933       1.049       1.071       1.114
+    FEAR4_T1         0.785       0.832       0.855       0.980       1.105       1.129       1.175
+    FEAR5_T1         0.721       0.769       0.793       0.920       1.046       1.070       1.118
+    FEAR6_T1         0.910       0.960       0.985       1.118       1.251       1.277       1.326
+
+ C21      BY
+    STRE1            0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  BY
+    OPTI1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    OPTI2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_IMPU  BY
+    IMPU1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IMPU2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_CONF  BY
+    CONF1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    CONF2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ IS_ANGM  BY
+    ANGM1            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    ANGM2            1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU2     ON
+    TAU1             1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    C21              1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ TAU1     ON
+    M_FEAR          -0.749      -0.715      -0.698      -0.608      -0.518      -0.501      -0.467
+
+ C21      ON
+    TAU1            -0.287      -0.251      -0.233      -0.137      -0.042      -0.024       0.012
+    M_FEAR          -0.230      -0.180      -0.154      -0.020       0.115       0.140       0.191
+    INTER           -0.204      -0.140      -0.108       0.062       0.232       0.264       0.328
+    INTSE           -0.163      -0.107      -0.078       0.072       0.221       0.250       0.306
+
+ TAU1     ON
+    SAMPLE           0.059       0.095       0.113       0.209       0.305       0.324       0.360
+    GROUPER         -0.326      -0.283      -0.261      -0.145      -0.028      -0.006       0.037
+    GROUPSE         -0.053      -0.012       0.009       0.118       0.227       0.248       0.289
+
+ C21      ON
+    SAMPLE          -0.094      -0.059      -0.042       0.051       0.143       0.161       0.196
+    GROUPER          0.004       0.040       0.059       0.156       0.253       0.272       0.308
+    GROUPSE         -0.041      -0.005       0.014       0.110       0.206       0.224       0.260
+
+ TAU1     WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ C21      WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  WITH
+    IS_IMPU         -0.025      -0.016      -0.012       0.011       0.034       0.038       0.047
+    IS_CONF          0.106       0.117       0.122       0.151       0.181       0.186       0.197
+    IS_ANGM         -0.011      -0.003       0.002       0.025       0.048       0.052       0.061
+    M_FEAR          -0.080      -0.066      -0.059      -0.023       0.014       0.021       0.034
+
+ IS_IMPU  WITH
+    IS_CONF         -0.005       0.004       0.009       0.035       0.061       0.066       0.076
+    IS_ANGM          0.068       0.078       0.083       0.110       0.136       0.141       0.151
+    M_FEAR           0.019       0.032       0.038       0.072       0.106       0.112       0.125
+
+ IS_CONF  WITH
+    IS_ANGM         -0.073      -0.063      -0.058      -0.031      -0.005       0.000       0.010
+    M_FEAR          -0.127      -0.110      -0.102      -0.057      -0.013      -0.005       0.012
+
+ IS_ANGM  WITH
+    M_FEAR           0.016       0.029       0.035       0.069       0.102       0.108       0.121
+
+ FEAR3_T1 WITH
+    FEAR5_T1         0.113       0.133       0.144       0.198       0.252       0.262       0.283
+
+ Intercepts
+    STRE1            2.865       2.900       2.918       3.011       3.105       3.122       3.157
+    IMPU1            3.073       3.093       3.104       3.159       3.214       3.224       3.245
+    OPTI1            2.971       3.003       3.019       3.103       3.188       3.204       3.236
+    CONF1            3.137       3.162       3.175       3.243       3.311       3.324       3.349
+    ANGM1            3.155       3.187       3.203       3.287       3.372       3.388       3.420
+    STRE2            2.865       2.900       2.918       3.011       3.105       3.122       3.157
+    IMPU2            3.073       3.093       3.104       3.159       3.214       3.224       3.245
+    OPTI2            2.971       3.003       3.019       3.103       3.188       3.204       3.236
+    CONF2            3.137       3.162       3.175       3.243       3.311       3.324       3.349
+    ANGM2            3.155       3.187       3.203       3.287       3.372       3.388       3.420
+    FEAR1_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR2_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR3_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR4_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR5_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.074       0.097
+    FEAR6_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.131      -0.103      -0.089      -0.014       0.061       0.075       0.103
+
+ Variances
+    M_FEAR           0.317       0.349       0.366       0.452       0.538       0.554       0.586
+    IS_OPTI          0.190       0.202       0.209       0.241       0.274       0.281       0.293
+    IS_IMPU          0.210       0.222       0.229       0.263       0.297       0.303       0.316
+    IS_CONF          0.277       0.293       0.301       0.341       0.382       0.390       0.405
+    IS_ANGM          0.159       0.172       0.178       0.212       0.246       0.252       0.265
+
+ Residual Variances
+    STRE1            0.054       0.063       0.067       0.090       0.113       0.117       0.126
+    IMPU1            0.054       0.062       0.066       0.086       0.106       0.110       0.118
+    OPTI1            0.040       0.047       0.050       0.068       0.086       0.089       0.096
+    CONF1            0.063       0.072       0.078       0.104       0.131       0.136       0.146
+    ANGM1            0.078       0.089       0.095       0.124       0.153       0.159       0.170
+    STRE2            0.021       0.030       0.034       0.057       0.080       0.084       0.092
+    IMPU2            0.046       0.055       0.059       0.082       0.106       0.110       0.119
+    OPTI2            0.013       0.020       0.024       0.042       0.061       0.064       0.071
+    CONF2            0.039       0.049       0.054       0.080       0.107       0.112       0.122
+    ANGM2            0.047       0.056       0.060       0.085       0.109       0.114       0.123
+    FEAR1_T1         0.434       0.462       0.476       0.550       0.625       0.639       0.667
+    FEAR2_T1         0.441       0.474       0.491       0.581       0.671       0.688       0.722
+    FEAR3_T1         0.504       0.528       0.541       0.606       0.671       0.683       0.708
+    FEAR4_T1         0.456       0.482       0.495       0.565       0.635       0.648       0.674
+    FEAR5_T1         0.488       0.519       0.535       0.617       0.699       0.715       0.746
+    FEAR6_T1         0.341       0.363       0.374       0.434       0.493       0.504       0.526
+    TAU1             0.267       0.286       0.296       0.348       0.399       0.409       0.428
+    TAU2             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21              0.117       0.131       0.137       0.173       0.209       0.216       0.229
+
+
+CONFIDENCE INTERVALS OF STANDARDIZED MODEL RESULTS
+
+
+STDY Standardization
+
+                  Lower .5%  Lower 2.5%    Lower 5%    Estimate    Upper 5%  Upper 2.5%   Upper .5%
+
+ TAU1     BY
+    STRE1            0.894       0.902       0.906       0.926       0.945       0.949       0.957
+    IMPU1            0.437       0.461       0.473       0.537       0.601       0.613       0.637
+    OPTI1            0.652       0.670       0.679       0.726       0.773       0.783       0.800
+    CONF1            0.420       0.443       0.456       0.519       0.582       0.595       0.618
+    ANGM1            0.685       0.704       0.713       0.764       0.815       0.825       0.844
+
+ TAU2     BY
+    STRE2            0.923       0.930       0.934       0.953       0.972       0.976       0.983
+    IMPU2            0.446       0.469       0.481       0.544       0.606       0.618       0.642
+    OPTI2            0.677       0.695       0.704       0.750       0.797       0.806       0.823
+    CONF2            0.433       0.459       0.472       0.541       0.610       0.623       0.649
+    ANGM2            0.718       0.735       0.743       0.788       0.832       0.841       0.857
+
+ M_FEAR   BY
+    FEAR1_T1         0.591       0.610       0.620       0.671       0.723       0.733       0.752
+    FEAR2_T1         0.552       0.575       0.586       0.647       0.707       0.719       0.742
+    FEAR3_T1         0.550       0.568       0.578       0.627       0.677       0.686       0.705
+    FEAR4_T1         0.581       0.599       0.609       0.659       0.709       0.719       0.738
+    FEAR5_T1         0.526       0.548       0.559       0.618       0.677       0.689       0.711
+    FEAR6_T1         0.688       0.703       0.711       0.752       0.793       0.801       0.816
+
+ C21      BY
+    STRE1            0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  BY
+    OPTI1            0.525       0.540       0.547       0.586       0.625       0.632       0.647
+    OPTI2            0.524       0.540       0.548       0.591       0.634       0.642       0.658
+
+ IS_IMPU  BY
+    IMPU1            0.719       0.734       0.741       0.781       0.820       0.828       0.842
+    IMPU2            0.711       0.726       0.733       0.772       0.810       0.818       0.832
+
+ IS_CONF  BY
+    CONF1            0.655       0.670       0.677       0.716       0.755       0.763       0.777
+    CONF2            0.671       0.685       0.692       0.729       0.766       0.773       0.787
+
+ IS_ANGM  BY
+    ANGM1            0.503       0.520       0.529       0.575       0.621       0.630       0.648
+    ANGM2            0.504       0.522       0.531       0.579       0.627       0.636       0.654
+
+ TAU2     ON
+    TAU1             0.890       0.910       0.921       0.976       1.032       1.042       1.063
+    C21              0.483       0.506       0.518       0.581       0.645       0.657       0.680
+
+ TAU1     ON
+    M_FEAR          -0.663      -0.638      -0.625      -0.558      -0.490      -0.477      -0.452
+
+ C21      ON
+    TAU1            -0.478      -0.419      -0.388      -0.230      -0.072      -0.042       0.017
+    M_FEAR          -0.353      -0.276      -0.236      -0.030       0.176       0.216       0.293
+    INTER           -0.312      -0.214      -0.165       0.095       0.355       0.405       0.502
+    INTSE           -0.251      -0.164      -0.120       0.110       0.341       0.385       0.471
+
+ TAU1     ON
+    SAMPLE           0.081       0.130       0.155       0.285       0.416       0.441       0.490
+    GROUPER         -0.445      -0.386      -0.355      -0.197      -0.039      -0.009       0.051
+    GROUPSE         -0.071      -0.015       0.013       0.161       0.309       0.337       0.393
+
+ C21      ON
+    SAMPLE          -0.218      -0.138      -0.097       0.117       0.331       0.372       0.452
+    GROUPER          0.024       0.104       0.144       0.357       0.569       0.610       0.689
+    GROUPSE         -0.086      -0.005       0.036       0.251       0.466       0.507       0.588
+
+ TAU1     WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ TAU2     WITH
+    IS_OPTI        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_IMPU        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_CONF        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    IS_ANGM        999.000     999.000     999.000     999.000     999.000     999.000     999.000
+
+ C21      WITH
+    IS_OPTI          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_IMPU          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_CONF          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    IS_ANGM          0.000       0.000       0.000       0.000       0.000       0.000       0.000
+
+ IS_OPTI  WITH
+    IS_IMPU         -0.097      -0.063      -0.046       0.044       0.134       0.152       0.185
+    IS_CONF          0.421       0.446       0.459       0.527       0.595       0.608       0.634
+    IS_ANGM         -0.044      -0.008       0.011       0.110       0.208       0.227       0.264
+    M_FEAR          -0.242      -0.201      -0.179      -0.069       0.042       0.063       0.105
+
+ IS_IMPU  WITH
+    IS_CONF         -0.017       0.015       0.032       0.118       0.204       0.221       0.253
+    IS_ANGM          0.331       0.363       0.379       0.464       0.550       0.566       0.598
+    M_FEAR           0.062       0.097       0.115       0.209       0.302       0.320       0.355
+
+ IS_CONF  WITH
+    IS_ANGM         -0.268      -0.232      -0.214      -0.117      -0.020      -0.001       0.035
+    M_FEAR          -0.319      -0.278      -0.257      -0.146      -0.036      -0.015       0.026
+
+ IS_ANGM  WITH
+    M_FEAR           0.065       0.102       0.121       0.221       0.321       0.340       0.378
+
+ FEAR3_T1 WITH
+    FEAR5_T1         0.207       0.235       0.249       0.324       0.398       0.412       0.440
+
+ Intercepts
+    STRE1            3.497       3.570       3.607       3.801       3.996       4.033       4.106
+    IMPU1            4.453       4.539       4.582       4.811       5.040       5.084       5.170
+    OPTI1            3.428       3.494       3.527       3.701       3.876       3.909       3.974
+    CONF1            3.678       3.750       3.786       3.977       4.169       4.205       4.277
+    ANGM1            3.790       3.866       3.904       4.106       4.308       4.347       4.423
+    STRE2            3.437       3.529       3.576       3.822       4.068       4.115       4.207
+    IMPU2            4.343       4.441       4.492       4.755       5.018       5.068       5.167
+    OPTI2            3.402       3.481       3.522       3.732       3.943       3.984       4.063
+    CONF2            3.722       3.799       3.839       4.047       4.254       4.294       4.372
+    ANGM2            3.747       3.839       3.886       4.132       4.378       4.425       4.518
+    FEAR1_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR2_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR3_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR4_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    FEAR5_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.074       0.097
+    FEAR6_T1        -0.103      -0.079      -0.067      -0.003       0.061       0.073       0.097
+    TAU1             0.000       0.000       0.000       0.000       0.000       0.000       0.000
+    C21             -0.299      -0.235      -0.202      -0.032       0.138       0.170       0.234
+
+ Variances
+    M_FEAR           1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_OPTI          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_IMPU          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_CONF          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+    IS_ANGM          1.000       1.000       1.000       1.000       1.000       1.000       1.000
+
+ Residual Variances
+    STRE1            0.086       0.099       0.107       0.143       0.180       0.187       0.201
+    IMPU1            0.128       0.145       0.154       0.199       0.245       0.254       0.271
+    OPTI1            0.055       0.065       0.070       0.096       0.123       0.128       0.138
+    CONF1            0.097       0.111       0.118       0.157       0.195       0.202       0.217
+    ANGM1            0.123       0.140       0.148       0.194       0.239       0.247       0.264
+    STRE2            0.034       0.048       0.055       0.092       0.128       0.135       0.149
+    IMPU2            0.114       0.131       0.140       0.186       0.233       0.242       0.259
+    OPTI2            0.021       0.031       0.036       0.061       0.086       0.091       0.101
+    CONF2            0.063       0.077       0.085       0.125       0.165       0.173       0.188
+    ANGM2            0.077       0.091       0.098       0.134       0.170       0.177       0.190
+    FEAR1_T1         0.441       0.467       0.480       0.549       0.618       0.632       0.658
+    FEAR2_T1         0.459       0.488       0.503       0.582       0.660       0.675       0.704
+    FEAR3_T1         0.509       0.532       0.544       0.606       0.668       0.680       0.704
+    FEAR4_T1         0.462       0.487       0.499       0.566       0.632       0.644       0.669
+    FEAR5_T1         0.503       0.531       0.545       0.618       0.691       0.705       0.732
+    FEAR6_T1         0.337       0.361       0.372       0.434       0.496       0.508       0.531
+    TAU1             0.532       0.559       0.573       0.647       0.720       0.734       0.762
+    TAU2           999.000     999.000     999.000     999.000     999.000     999.000     999.000
+    C21              0.825       0.845       0.855       0.909       0.962       0.973       0.993
+
+
+PLOT INFORMATION
+
+The following plots are available:
+
+  Loop plots
+
+DIAGRAM INFORMATION
+
+  Use View Diagram under the Diagram menu in the Mplus Editor to view the diagram.
+  If running Mplus from the Mplus Diagrammer, the diagram opens automatically.
+
+  Diagram output
+    c:\users\maria jaliniskij\documents\research\skills\02_intervention\analyses\mplus\emotionalresilience\lc_er_skills_
+
+     Beginning Time:  10:03:32
+        Ending Time:  10:03:33
+       Elapsed Time:  00:00:01
+
+
+
+MUTHEN & MUTHEN
+3463 Stoner Ave.
+Los Angeles, CA  90066
+
+Tel: (310) 391-9971
+Fax: (310) 391-8971
+Web: www.StatModel.com
+Support: Support@StatModel.com
+
+Copyright (c) 1998-2023 Muthen & Muthen
