@@ -1,6 +1,6 @@
-# Title: SKIPPER - Main study ####
+# Title: SKIPPER - Changes in social engagement and emotional resilience skills following interventions ####
 # Script: Model results from mplus outputs
-# Author: [removed]
+# Author of the script: Maria Jalynskij
 
 
 # 0 Load packages and outputs ####

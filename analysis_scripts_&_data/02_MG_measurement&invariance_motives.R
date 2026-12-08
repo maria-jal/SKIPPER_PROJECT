@@ -1,6 +1,6 @@
-# Title: SKIPPER - Main study ####
+# Title: SKIPPER - Changes in social engagement and emotional resilience skills following interventions ####
 # Script: Measurement models and measurement invariance of motives across groups
-# Author: [removed]
+# Author of the script: Maria Jalynskij
 
 
 # 0 Load packages and data at T1 and T2####

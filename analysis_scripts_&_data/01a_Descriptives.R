@@ -1,6 +1,6 @@
-# Title: SKIPPER - Main study ####
+# Title: SKIPPER - Changes in social engagement and emotional resilience skills following interventions ####
 # Script: Descriptive statistics
-# Author: [removed]
+# Author of the script: Maria Jalynskij
 
 
 # 0 Load packages and data at T1 ####
@@ -17,7 +17,6 @@ load("data/data.Rda")
 ## 1A Age, sex, state
 
 ## Age ####
-describe(subset(data, select = age, subset = participated_t1 == 1 & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1))))
 describe(subset(data, select = age, subset = !is.na(group))) 
 
 describe(subset(data, select = age, subset = (group == 0 & participated_t1 == 1)))
@@ -27,7 +26,6 @@ describe(subset(data, select = age, subset = (group == 2 & participated_t1 == 1)
 
 ## sex ####
 # 1 = male, 2 = female, 3 = diverse
-round(prop.table(table(subset(data, select = sex, subset =  participated_t1 == 1  & (!is.na(data$IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2)
 round(prop.table(table(subset(data, select = sex, subset =  !is.na(group))))*100,2)
 
 round(prop.table(table(subset(data, select = sex, subset = (group == 0 & participated_t1 == 1))))*100,2)
@@ -36,7 +34,6 @@ round(prop.table(table(subset(data, select = sex, subset = (group == 2 & partici
 
 
 ## marital status ####
-round(prop.table(table(subset(data, select = marital, subset =  participated_t1 == 1  & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2)
 round(prop.table(table(subset(data, select = marital, subset =  !is.na(group))))*100,2)
 
 round(prop.table(table(subset(data, select = marital, subset = (group == 0 & participated_t1 == 1))))*100, 2)
@@ -46,8 +43,6 @@ round(prop.table(table(subset(data, select = marital, subset = (group == 2 & par
 
 ## relationship and cohabitation status ####
 # 1 = yes, 2 = no
-round(prop.table(table(subset(data, select = relation_status, subset = participated_t1 == 1  & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2) # 1 = y, 2 = n
-round(prop.table(table(subset(data, select = relation_cohab, subset = participated_t1 == 1 & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2) 
 
 round(prop.table(table(subset(data, select = relation_status, subset = !is.na(group))))*100,2) # 1 = y, 2 = n
 round(prop.table(table(subset(data, select = relation_cohab, subset = !is.na(group))))*100,2) 
@@ -65,18 +60,14 @@ round(prop.table(table(subset(data, select = relation_cohab, subset = (group == 
 
 ## Education and employment status ####
 ## Highest educational level
-round(prop.table(table(subset(data, select = edu, subset =  participated_t1 == 1 & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2)
 round(prop.table(table(subset(data, select = edu, subset =  !is.na(group) & participated_t1 == 1)))*100,2)
-
 round(prop.table(table(subset(data, select = edu, subset = (group == 0 & participated_t1 == 1))))*100,2)
 round(prop.table(table(subset(data, select = edu, subset = (group == 1 & participated_t1 == 1))))*100,2)
 round(prop.table(table(subset(data, select = edu, subset = (group == 2 & participated_t1 == 1))))*100,2)
 
 
 ## Employment status ####
-round(prop.table(table(subset(data, select = status, subset =  participated_t1 == 1 & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2)
 round(prop.table(table(subset(data, select = status, subset =  !is.na(group))))*100,2)
-
 round(prop.table(table(subset(data, select = status, subset = (group == 0 & participated_t1 == 1))))*100,2)
 round(prop.table(table(subset(data, select = status, subset = (group == 1 & participated_t1 == 1))))*100,2)
 round(prop.table(table(subset(data, select = status, subset = (group == 2 & participated_t1 == 1))))*100,2)
@@ -85,7 +76,6 @@ round(prop.table(table(subset(data, select = status, subset = (group == 2 & part
 ## State ####
 data$state <- ifelse(!is.na(data$country) & is.na(data$state), 17, data$state)
 
-round(prop.table(table(subset(data, select = state, subset =  participated_t1 == 1 & (!is.na(IN_cult6_t1) | !is.na(AG_tru4_t1) | !is.na(M_ACH6_t1)))))*100,2)
 round(prop.table(table(subset(data, select = state, subset = (participated_t1 == 1 & !is.na(group)))))*100,2)
 
 round(prop.table(table(subset(data, select = state, subset = (group == 0 & participated_t1 == 1))))*100,2)

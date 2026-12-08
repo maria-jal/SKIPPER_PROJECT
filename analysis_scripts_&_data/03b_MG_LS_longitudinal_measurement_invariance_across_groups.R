@@ -1,6 +1,6 @@
-# Title: SKIPPER - Main study ####
+# Title: SKIPPER - Changes in social engagement and emotional resilience skills following interventions ####
 # Script: Multigroup latent state models: Longitudinal measurement invariance of traits and skills across groups
-# Author: [removed]
+# Author of the script: Maria Jalynskij
 
 # 0 Load packages and data at T1 and T2####
 library(lavaan)

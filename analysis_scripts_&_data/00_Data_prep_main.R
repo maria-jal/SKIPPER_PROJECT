@@ -1,6 +1,6 @@
-# Title: SKIPPER - Main study ####
-# Script: Data preparation 
-# Author: [removed]
+# Title: SKIPPER - Main research project ####
+# Script: Data preparation for T1 and T2 
+# Author of the script: Maria Jalynskij
 
 
 ## Install packages ####
