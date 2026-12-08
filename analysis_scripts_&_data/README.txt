@@ -1,5 +1,5 @@
 Study title: 
-Changes in emotional resilience and social engagement skills following interventions
+Changes in social engagement and emotional resilience skills following interventions
 
 
 Description:
