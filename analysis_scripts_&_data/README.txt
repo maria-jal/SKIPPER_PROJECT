@@ -9,9 +9,9 @@ This document provides a descriptive overview of the analysis files used in this
 
 Contents:  
 - Analyses.Rproj: R‑project containing all analysis scripts  
-  Recommendation: Create the folders “Mplus” and “data” before running the scripts
-- 00_Data_prep_main.R: Data preparation and cleaning for data from participants not recruited via Prolific
-- 00_Data_prep_prolific.R: Data preparation and cleaning for data from participants recruited via Prolific
+  Recommendation: Download the folders “Mplus” and “data” before running the scripts
+- 00_Data_prep_main.R: Data preparation and cleaning for data from participants not recruited via Prolific [for the whole Skills and Personality project]
+- 00_Data_prep_prolific.R: Data preparation and cleaning for data from participants recruited via Prolific [for the whole Skills and Personality project]
 - 00a_Data_prep_combining datasets.R: Combining data from both recruitment sources for all subsequent analyses
 - 01a_Descriptives.R: Sample characteristics, descriptive statistics and correlations
 - 01b_Descriptives.R: Attrition analyses, baseline differences in participants from different recruitment sources, baseline differences between study groups (emotional resilience skills intervention, social engagement skills intervention and control group)
