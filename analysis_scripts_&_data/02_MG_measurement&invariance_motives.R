@@ -52,7 +52,7 @@ M_PW_mod <- "M_PW =~ M_PW1_t1 + M_PW2_t1 + M_PW3_t1 + M_PW4_t1 + M_PW5_t1 + M_PW
 M_PW_fit <- lavaan::sem(M_PW_mod, data = data, estimator = "MLR",  missing = "fiml", meanstructure = T)
 summary(M_PW_fit, fit.measures = TRUE, standardized = TRUE, rsq=TRUE) 
 
-## Intimity ####
+## Intimacy ####
 M_INT_mod <- "M_INT =~ M_INT1_t1 + M_INT2_t1 + M_INT3_t1 + M_INT4_t1 + M_INT5_t1 + M_INT6_t1"
 M_INT_fit <- lavaan::sem(M_INT_mod, data = data, estimator = "MLR",  missing = "fiml", meanstructure = T)
 summary(M_INT_fit, fit.measures = TRUE, standardized = TRUE, rsq=TRUE) 
