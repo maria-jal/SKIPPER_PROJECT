@@ -98,8 +98,15 @@ angm1_t1 angm2_t1 angm3_t1 angm4_t1 angm5_t1 angm6_t1;
 angm1_t2 angm2_t2 angm3_t2 angm4_t2 angm5_t2 angm6_t2;
 
 
+! indicator-specific (IS) factors
+IS_ANGM2  by angm2_t1@1 angm2_t2@1;
+
+
 ! covariances
 ACH1_t1 with ACH2_t1;
+
+! state and IS factors are by definition uncorrelated
+TAU1-TAU2 C21 with IS_ANGM2@0;
 
  
 OUTPUT: SAMPSTAT STDY CINTERVAL;   
