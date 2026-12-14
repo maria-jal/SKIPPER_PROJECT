@@ -483,7 +483,9 @@ lavaan::standardizedSolution(ER_STRE_fit2b, type = "std.lv")
 ### Model 0 ####
 ER_ANGM_mod0 <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4_t1 + d*ER_angm1_t1 + e*ER_angm6_t1
                  T2 =~ ER_angm5_t2 + a*ER_angm2_t2 + b*ER_angm3_t2 + c*ER_angm4_t2 + d*ER_angm1_t2 + e*ER_angm6_t2
-                
+               
+                 IS_ANGM2 =~ ER_angm2_t1 + 1*ER_angm2_t2
+               
                  T1 ~~ T1
                  T1 ~ 0*1
                 
@@ -500,7 +502,11 @@ ER_ANGM_mod0 <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4_
                  ER_angm3_t1 + ER_angm3_t2 ~ g*1
                  ER_angm4_t1 + ER_angm4_t2 ~ h*1
                  ER_angm1_t1 + ER_angm1_t2 ~ i*1
-                 ER_angm6_t1 + ER_angm6_t2 ~ j*1"
+                 ER_angm6_t1 + ER_angm6_t2 ~ j*1
+
+                 T1 ~~ 0* IS_ANGM2
+                T2 ~~ 0*IS_ANGM2
+                change21 ~~ 0*IS_ANGM2"
 
 
 ER_ANGM_fit0 <- lavaan::sem(ER_ANGM_mod0, data = subset(data, subset = !is.na(group)), estimator = "MLR", missing = "fiml")
@@ -510,6 +516,8 @@ lavaan::standardizedSolution(ER_ANGM_fit0, type = "std.lv")
 ### Model 1 ####
 ER_ANGM_mod1 <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4_t1 + d*ER_angm1_t1 + e*ER_angm6_t1
                  T2 =~ ER_angm5_t2 + a*ER_angm2_t2 + b*ER_angm3_t2 + c*ER_angm4_t2 + d*ER_angm1_t2 + e*ER_angm6_t2
+                
+                IS_ANGM2 =~ ER_angm2_t1 + 1*ER_angm2_t2
                 
                 T1 ~ 0*1
                 T1 ~~ T1
@@ -528,7 +536,11 @@ ER_ANGM_mod1 <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4_
                 ER_angm3_t1 + ER_angm3_t2 ~ g*1
                 ER_angm4_t1 + ER_angm4_t2 ~ h*1
                 ER_angm1_t1 + ER_angm1_t2 ~ i*1
-                ER_angm6_t1 + ER_angm6_t2 ~ j*1"
+                ER_angm6_t1 + ER_angm6_t2 ~ j*1
+                
+                T1 ~~ 0* IS_ANGM2
+                T2 ~~ 0*IS_ANGM2
+                change21 ~~ 0*IS_ANGM2"
 
 ER_ANGM_fit1 <- lavaan::sem(ER_ANGM_mod1, data = data, estimator = "MLR", missing = "fiml")
 summary(ER_ANGM_fit1, fit.measure = T, standardized = T, rsq = T, ci = T)
@@ -540,6 +552,8 @@ ER_ANGM_mod2a <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4
                   T2 =~ ER_angm5_t2 + a*ER_angm2_t2 + b*ER_angm3_t2 + c*ER_angm4_t2 + d*ER_angm1_t2 + e*ER_angm6_t2
                 M_ACH =~ M_ACH4_t1 + M_ACH2_t1 + M_ACH3_t1 + M_ACH1_t1 + M_ACH5_t1 + M_ACH6_t1
                 M_ACH1_t1 ~~ M_ACH2_t1
+                
+                IS_ANGM2 =~ ER_angm2_t1 + 1*ER_angm2_t2
                 
                 T1 ~ 0*1
                 T1 ~~ T1
@@ -558,7 +572,11 @@ ER_ANGM_mod2a <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4
                 ER_angm3_t1 + ER_angm3_t2 ~ g*1
                 ER_angm4_t1 + ER_angm4_t2 ~ h*1
                 ER_angm1_t1 + ER_angm1_t2 ~ i*1
-                ER_angm6_t1 + ER_angm6_t2 ~ j*1"
+                ER_angm6_t1 + ER_angm6_t2 ~ j*1
+                
+                 T1 ~~ 0* IS_ANGM2
+                T2 ~~ 0*IS_ANGM2
+                change21 ~~ 0*IS_ANGM2"
 
 
 ER_ANGM_fit2a <- lavaan::sem(ER_ANGM_mod2a, data = data, estimator = "MLR", missing = "fiml")
@@ -570,6 +588,8 @@ ER_ANGM_mod2b <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4
                   T2 =~ ER_angm5_t2 + a*ER_angm2_t2 + b*ER_angm3_t2 + c*ER_angm4_t2 + d*ER_angm1_t2 + e*ER_angm6_t2
                   M_FEAR =~ M_FEAR1_t1 + M_FEAR2_t1 + M_FEAR3_t1 + M_FEAR4_t1 + M_FEAR5_t1 + M_FEAR6_t1
                   M_FEAR3_t1 ~~ M_FEAR5_t1
+                  
+                  IS_ANGM2 =~ ER_angm2_t1 + 1*ER_angm2_t2
                 
                   T1 ~ 0*1
                   T1 ~~ T1
@@ -588,7 +608,12 @@ ER_ANGM_mod2b <- "T1 =~ ER_angm5_t1 + a*ER_angm2_t1 + b*ER_angm3_t1 + c*ER_angm4
                   ER_angm3_t1 + ER_angm3_t2 ~ g*1
                   ER_angm4_t1 + ER_angm4_t2 ~ h*1
                   ER_angm1_t1 + ER_angm1_t2 ~ i*1
-                  ER_angm6_t1 + ER_angm6_t2 ~ j*1"
+                  ER_angm6_t1 + ER_angm6_t2 ~ j*1
+                  
+                   T1 ~~ 0* IS_ANGM2
+                T2 ~~ 0*IS_ANGM2
+                change21 ~~ 0*IS_ANGM2"
+
 
 ER_ANGM_fit2b <- lavaan::sem(ER_ANGM_mod2b, data = data, estimator = "MLR", missing = "fiml")
 summary(ER_ANGM_fit2b, fit.measure = T, standardized = T, rsq = T, ci = T)
